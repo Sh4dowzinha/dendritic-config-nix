@@ -97,7 +97,15 @@
       applications.engineering.boards
     ];
 
-    nixos = {
+    nixos = _: {
+      boot.kernelParams = [
+        "i8042.nomux=1"
+        "i8042.reset=1"
+        "i8042.noaux=1"
+        "i8042.noloop=1"
+        "i8042.nopnp=1"
+      ];
+
       security.pki.certificateFiles = [
         ./certs/ist-root-ca.pem
       ];
