@@ -6,10 +6,6 @@
   outputs = inputs: inputs.flake-parts.lib.mkFlake { inherit inputs; } (inputs.import-tree ./modules);
 
   inputs = {
-    apple-fonts = {
-      url = "github:Lyndeno/apple-fonts.nix";
-      inputs.nixpkgs.follows = "nixpkgs-unstable";
-    };
     dag.url = "github:denful/dag";
     den.url = "github:denful/den";
     devshell = {

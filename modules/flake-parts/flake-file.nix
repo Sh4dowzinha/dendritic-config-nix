@@ -15,11 +15,6 @@
       nixpkgs.url = "github:nixos/nixpkgs/nixos-26.05";
       nixpkgs-unstable.url = "github:nixos/nixpkgs/nixos-unstable";
 
-      apple-fonts = {
-        url = "github:Lyndeno/apple-fonts.nix";
-        inputs.nixpkgs.follows = "nixpkgs-unstable";
-      };
-
       den.url = "github:denful/den";
 
       files.url = "github:sini/files";
