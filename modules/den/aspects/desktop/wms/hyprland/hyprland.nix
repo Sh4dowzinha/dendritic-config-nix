@@ -1,15 +1,16 @@
-# modules/den/aspects/desktop/wms/hyprland/hyprland.nix
 { den, lib, ... }:
 {
   den.aspects.desktop.hyprland = {
-    includes = with den.aspects.desktop; [
-      wayland
-      uwsm
-      noctalia
-      noctalia-greeter
-      style.cursor
-      style.qt
-      style.gtk
+    includes = with den.aspects; [
+      desktop.wayland
+      desktop.uwsm
+      desktop.noctalia
+      desktop.noctalia-greeter
+      desktop.style.cursor
+      desktop.style.qt
+      desktop.style.gtk
+
+      applications.fileManager.dolphin
     ];
 
     nixos =
