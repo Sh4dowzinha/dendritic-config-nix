@@ -1,14 +1,16 @@
 { den, lib, ... }:
 {
   den.aspects.desktop.hyprland = {
-    includes = [
-      den.aspects.desktop.wayland
-      den.aspects.desktop.uwsm
-      den.aspects.desktop.noctalia
-      den.aspects.desktop.noctalia-greeter
-
-      den.aspects.applications.fileManager.dolphin # Keep while it isn't integrated in default apps
+    includes = with den.aspects.desktop; [
+      wayland
+      uwsm
+      noctalia
+      noctalia-greeter
+      style.qt
     ];
+
+    # Keep hyprpaper disabled so Noctalia manages the wallpaper surface
+    stylix-hm.targets.hyprland.hyprpaper.enable = false;
 
     nixos =
       { pkgs, ... }:
@@ -22,6 +24,8 @@
             greetd.enableGnomeKeyring = true;
           };
         };
+
+        programs.dconf.enable = true;
 
         services.gnome.gnome-keyring.enable = true;
 
@@ -48,6 +52,8 @@
     homeManager =
       { host, ... }:
       {
+        home.pointerCursor.hyprcursor.enable = true;
+
         wayland.windowManager.hyprland = {
           enable = true;
           package = null;
@@ -56,9 +62,11 @@
 
           settings.config.input.kb_layout = host.keyboard.layout or "us";
 
-          extraLuaFiles.binds = {
-            autoLoad = true;
-            content = ./lua/binds.lua;
+          extraLuaFiles = {
+            binds = {
+              autoLoad = true;
+              content = ./lua/binds.lua;
+            };
           };
         };
       };

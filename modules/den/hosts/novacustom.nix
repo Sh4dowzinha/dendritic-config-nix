@@ -13,7 +13,7 @@
       };
 
       core.system.linux-kernel.flavour = "zen";
-      core.system.plymouth.enable = false;
+      #core.system.plymouth.enable = false;
 
       core.security.sudo.wheelNeedsPassword = false;
 
@@ -87,8 +87,7 @@
       hardware.razer
       hardware.gamepad
 
-      desktop.kde
-      desktop.plasma-manager
+      desktop.hyprland
 
       services.network.mullvad-vpn
       services.network.i2pd

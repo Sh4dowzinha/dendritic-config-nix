@@ -28,7 +28,6 @@
         "catppuccin-icons.specificFolders" = true;
         "catppuccin-icons.monochrome" = false;
         "direnv.restart.automatic" = true;
-        "editor.fontFamily" = "monospace";
         "editor.fontLigatures" = true;
         "editor.fontWeight" = "400";
         "explorer.confirmDragAndDrop" = false;

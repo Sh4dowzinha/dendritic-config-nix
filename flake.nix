@@ -6,6 +6,10 @@
   outputs = inputs: inputs.flake-parts.lib.mkFlake { inherit inputs; } (inputs.import-tree ./modules);
 
   inputs = {
+    base16-schemes = {
+      url = "github:tinted-theming/schemes";
+      flake = false;
+    };
     dag.url = "github:denful/dag";
     den.url = "github:denful/den";
     devshell = {
@@ -33,6 +37,10 @@
     };
     home-manager-unstable = {
       url = "github:nix-community/home-manager";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
+    };
+    hyprqt6engine = {
+      url = "github:hyprwm/hyprqt6engine";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
     import-tree.url = "github:vic/import-tree";
@@ -69,6 +77,14 @@
     preservation.url = "github:nix-community/preservation";
     sops-nix = {
       url = "github:Mic92/sops-nix";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
+    };
+    stylix = {
+      url = "github:nix-community/stylix/release-26.05";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    stylix-unstable = {
+      url = "github:nix-community/stylix";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
     treefmt-nix = {

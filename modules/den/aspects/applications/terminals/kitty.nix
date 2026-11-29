@@ -1,10 +1,23 @@
 {
   den.aspects.applications.terminals.kitty = {
     homeManager =
-      { config, ... }:
+      {
+        config,
+        host,
+        lib,
+        ...
+      }:
+      let
+        fontsCfg = host.settings.desktop.style.fonts;
+      in
       {
         programs.kitty = {
           enable = true;
+
+          font = {
+            name = lib.mkDefault fontsCfg.monospace.name;
+            size = lib.mkDefault fontsCfg.sizes.terminal;
+          };
 
           shellIntegration = {
             enableBashIntegration = config.programs.bash.enable;

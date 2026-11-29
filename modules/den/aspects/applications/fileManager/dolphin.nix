@@ -28,9 +28,10 @@
 
     nixos = { pkgs, ... }: {
       environment.systemPackages = with pkgs.kdePackages; [
-        filelight
+        ark
         dolphin
         dolphin-plugins
+        filelight
         kio
         kio-admin
         kio-extras

@@ -17,6 +17,8 @@
       };
     };
 
+    stylix-hm.targets.librewolf.profileNames = [ "default" ];
+
     persistHome.directories = [
       ".librewolf/default"
     ];

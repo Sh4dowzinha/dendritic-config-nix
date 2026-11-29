@@ -9,22 +9,10 @@
           settings = {
             keyboard = {
               layout = host.keyboard.layout or "us";
-            };
-
-            appearance = {
-              scheme = "Synced";
+              numlock = true;
             };
           };
         };
       };
-
-    persist.directories = [
-      {
-        directory = "/var/lib/noctalia-greeter";
-        user = "greeter";
-        group = "greeter";
-        mode = "0755";
-      }
-    ];
   };
 }

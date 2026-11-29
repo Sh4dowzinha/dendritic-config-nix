@@ -64,6 +64,9 @@ in
       };
     };
 
+    # Keep fontconfig ownership here (preserves Symbols Nerd Font + CJK fallbacks)
+    stylix-nixos.targets.fontconfig.enable = false;
+
     nixos =
       { host, pkgs, ... }:
       let

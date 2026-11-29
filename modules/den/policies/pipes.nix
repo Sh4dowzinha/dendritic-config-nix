@@ -5,10 +5,11 @@ let
 in
 {
   # Expose user-scoped quirk emissions upward along the P edge to the host scope:
-  # - resolved-users: user records consumed by host aspects
+  # - resolved-users: user records consumed by host aspects (users, razer, wireshark, networkmanager, etc.)
   # - persistHome / cacheHome: user preservation entries consumed by core.preservation
-  # - firewall: per-app firewall ports consumed by core.network.firewall
+  # - firewall: per-app firewall ports (e.g. localsend) consumed by core.network.firewall
   # - nix-ld-libraries: FHS library dependencies consumed by nix-ld
+  # - stylix-nixos: NixOS-level stylix target overrides consumed by desktop.style.stylix
   den.policies.expose-user-quirks =
     { user, ... }:
     [
@@ -17,6 +18,7 @@ in
       (pipe.from "cacheHome" [ pipe.expose ])
       (pipe.from "firewall" [ pipe.expose ])
       (pipe.from "nix-ld-libraries" [ pipe.expose ])
+      (pipe.from "stylix-nixos" [ pipe.expose ])
     ];
 
   den.schema.user.includes = [

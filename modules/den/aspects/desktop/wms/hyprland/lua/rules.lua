@@ -1,8 +1,8 @@
 -- Noctalia Settings
 hl.window_rule({
-    match = { class = "dev.noctalia.Noctalia" },
-    float = true,
-    size = "monitor_w*0.5625 monitor_h*0.85",
+  match = { class = "dev.noctalia.Noctalia" },
+  float = true,
+  size = "monitor_w*0.5625 monitor_h*0.85",
 })
 
 hl.layer_rule({

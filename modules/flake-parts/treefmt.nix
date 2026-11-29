@@ -13,14 +13,8 @@
 
   perSystem =
     { config, pkgs, ... }:
-    # Temporary ix for toml-sort incompatiblilty until
-    # version 0.25.0 isn't available on nixpkgs
     {
-      # Provide a formatter package for `nix fmt`. Setting this
-      # to `config.treefmt.build.wrapper` will use the treefmt
-      # package wrapped with my desired configuration.
       formatter = config.treefmt.build.wrapper;
-
       treefmt = {
         # inherit (config.flake-root) projectRootFile;
         projectRootFile = ".git/config";
@@ -28,9 +22,7 @@
         enableDefaultExcludes = true;
 
         settings = {
-          # on-unmatched = "fatal";
           on-unmatched = "warn";
-
           global.excludes = [
             "generated/**"
             "secrets/**"
@@ -63,6 +55,7 @@
             "*.diff"
             "*.patch"
             "*.bin"
+            "*.pem"
             # Underscore-prefixed files/dirs are ignored by the module auto-import system
             "**/_*/**"
             "**/_*"
@@ -100,11 +93,13 @@
           actionlint.enable = true;
           fish_indent.enable = true;
           isort.enable = true;
+
           nixfmt = {
             enable = true;
             package = pkgs.nixfmt;
             includes = [ "**/*.nix" ];
           };
+
           nixf-diagnose = {
             enable = true;
             ignore = [
@@ -114,6 +109,7 @@
               "sema-unused-def-let"
             ];
           };
+
           prettier = {
             enable = true;
             settings = {
@@ -139,6 +135,16 @@
               vueIndentScriptAndStyle = false;
 
               tabWidth = 2;
+            };
+          };
+
+          # Lua formatting
+          stylua = {
+            enable = true;
+            settings = {
+              indent_type = "Spaces";
+              indent_width = 2;
+              column_width = 100;
             };
           };
 

@@ -1,3 +1,6 @@
 {
-  den.quirks.stylix-hm.description = "Stylix home-manager config fragments collected from aspects";
+  den.quirks = {
+    stylix-nixos.description = "NixOS-level stylix configuration fragments (e.g. targets.*) collected from aspects";
+    stylix-hm.description = "HomeManager-level stylix configuration fragments (e.g. targets.*) collected from aspects";
+  };
 }
