@@ -29,7 +29,7 @@
       core.preservation.enable = true;
       core.preservation-user.enable = true;
 
-      desktop.iwd-frontend.tool = "both";
+      desktop.iwd-frontend.tool = "impala";
 
       core.network = {
         backend = "networkd";
@@ -107,8 +107,7 @@
       hardware.laptop
       hardware.nbfc-linux
 
-      desktop.kde
-      desktop.plasma-manager
+      desktop.hyprland
 
       applications.engineering.boards
     ];
