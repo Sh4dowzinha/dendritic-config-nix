@@ -9,7 +9,6 @@
       hardware.printers
 
       # Theming
-      desktop.style.stylix
       desktop.style.fonts
 
       # Virtualization

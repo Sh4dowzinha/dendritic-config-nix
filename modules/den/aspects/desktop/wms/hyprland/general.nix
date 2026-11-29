@@ -1,4 +1,4 @@
-{ lib, ... }: {
+{
   den.aspects.desktop.hyprland = {
     homeManager.wayland.windowManager.hyprland.settings = {
       monitor = [
@@ -45,8 +45,8 @@
           allow_tearing = false;
 
           col = {
-            active_border = lib.mkDefault "rgba(0DB7D455)";
-            inactive_border = lib.mkDefault "rgba(31313600)";
+            active_border = "rgba(0DB7D455)";
+            inactive_border = "rgba(31313600)";
           };
 
           snap = {
@@ -91,7 +91,7 @@
               2
             ];
             render_power = 3;
-            color = lib.mkDefault "rgba(00000020)";
+            color = "rgba(00000020)";
           };
         };
 

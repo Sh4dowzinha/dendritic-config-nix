@@ -1,9 +1,10 @@
-{
+{ den, ... }: {
   den.aspects.applications.terminals.kitty = {
     homeManager =
       {
         config,
         host,
+        user,
         lib,
         ...
       }:
@@ -43,6 +44,10 @@
             "ctrl+shift+left" = "none";
             "ctrl+shift+right" = "none";
           };
+
+          extraConfig = lib.mkIf (user.hasAspect den.aspects.desktop.noctalia) ''
+            globinclude themes/noctalia.conf
+          '';
         };
       };
   };

@@ -11,8 +11,21 @@
               layout = host.keyboard.layout or "us";
               numlock = true;
             };
+
+            appearance = {
+              scheme = "Synced";
+            };
           };
         };
       };
+
+    persist.directories = [
+      {
+        directory = "/var/lib/noctalia-greeter";
+        user = "greeter";
+        group = "greeter";
+        mode = "0755";
+      }
+    ];
   };
 }

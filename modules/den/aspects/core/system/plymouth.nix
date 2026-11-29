@@ -18,8 +18,6 @@ in
       };
     };
 
-    #stylix-nixos.targets.plymouth.enable = false;
-
     nixos =
       { host, ... }:
       let
@@ -31,6 +29,7 @@ in
             enable = true;
             theme = lib.mkDefault cfg.theme;
           };
+
           consoleLogLevel = lib.mkDefault 3;
           kernelParams = [
             "quiet"

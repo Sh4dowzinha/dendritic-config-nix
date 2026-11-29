@@ -1,3 +1,4 @@
+# modules/den/aspects/desktop/wms/hyprland/hyprland.nix
 { den, lib, ... }:
 {
   den.aspects.desktop.hyprland = {
@@ -6,11 +7,10 @@
       uwsm
       noctalia
       noctalia-greeter
+      style.cursor
       style.qt
+      style.gtk
     ];
-
-    # Keep hyprpaper disabled so Noctalia manages the wallpaper surface
-    stylix-hm.targets.hyprland.hyprpaper.enable = false;
 
     nixos =
       { pkgs, ... }:
@@ -19,13 +19,12 @@
           lib.mkDefault "Hyprland (uwsm-managed)";
 
         security = {
+          polkit.enable = true;
           pam.services = {
             login.enableGnomeKeyring = true;
             greetd.enableGnomeKeyring = true;
           };
         };
-
-        programs.dconf.enable = true;
 
         services.gnome.gnome-keyring.enable = true;
 
@@ -52,8 +51,6 @@
     homeManager =
       { host, ... }:
       {
-        home.pointerCursor.hyprcursor.enable = true;
-
         wayland.windowManager.hyprland = {
           enable = true;
           package = null;
@@ -66,6 +63,15 @@
             binds = {
               autoLoad = true;
               content = ./lua/binds.lua;
+            };
+            "90-noctalia-theme" = {
+              autoLoad = true;
+              content = ''
+                local ok, noctalia = pcall(require, "noctalia")
+                if ok and type(noctalia) == "table" and noctalia.apply_theme then
+                  noctalia.apply_theme()
+                end
+              '';
             };
           };
         };

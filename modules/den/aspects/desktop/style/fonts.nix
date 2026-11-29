@@ -57,15 +57,38 @@ in
         defaultPackage = "noto-fonts-color-emoji";
       };
 
+      sizes = mkOption {
+        type = types.submodule {
+          options = {
+            desktop = mkOption {
+              type = types.int;
+              default = 10;
+              description = "Base UI font point size (Qt, KDE Plasma).";
+            };
+
+            small = mkOption {
+              type = types.int;
+              default = 8;
+              description = "Small UI font point size (tooltips, secondary labels).";
+            };
+
+            terminal = mkOption {
+              type = types.number;
+              default = 11;
+              description = "Terminal emulator font size (supports fractional sizes in Kitty).";
+            };
+          };
+        };
+        default = { };
+        description = "Default font sizes shared across UI toolkits and terminals.";
+      };
+
       cjk = mkOption {
         type = types.bool;
         default = true;
         description = "Install noto-fonts-cjk for CJK glyph coverage.";
       };
     };
-
-    # Keep fontconfig ownership here (preserves Symbols Nerd Font + CJK fallbacks)
-    stylix-nixos.targets.fontconfig.enable = false;
 
     nixos =
       { host, pkgs, ... }:
@@ -144,6 +167,7 @@ in
           };
         };
       };
+
     homeManager = {
       fonts.fontconfig.enable = true;
     };

@@ -15,6 +15,12 @@ in
     ];
 
     settings = {
+      colorScheme = mkOption {
+        type = types.str;
+        default = ".local/share/color-schemes/noctalia.colors";
+        description = "KColorScheme path relative to the user's home directory.";
+      };
+
       style = mkOption {
         type = types.str;
         default = "Breeze";
@@ -34,14 +40,10 @@ in
       };
     };
 
-    # hyprqt6engine owns Qt6 theming via our generated KColorScheme
-    stylix-nixos.targets.qt.enable = false;
-    stylix-hm.targets.qt.enable = false;
-
     nixos =
       { pkgs, ... }:
       {
-        # Links /lib/qt-6/plugins into /run/current-system/sw and exports QT_PLUGIN_PATH
+        # Links /lib/qt-6/plugins and /lib/qt-6/qml into /run/current-system/sw
         qt.enable = true;
 
         environment.systemPackages = with pkgs; [
@@ -53,118 +55,11 @@ in
       };
 
     homeManager =
-      {
-        config,
-        host,
-        pkgs,
-        ...
-      }:
+      { config, host, ... }:
       let
         cfg = host.settings.desktop.style.qt;
         fontsCfg = host.settings.desktop.style.fonts;
-        hasStylix = config.lib ? stylix;
-        colors = config.lib.stylix.colors;
-
-        rgb = slot: "${colors."${slot}-rgb-r"},${colors."${slot}-rgb-g"},${colors."${slot}-rgb-b"}";
-        desktopSize = if hasStylix then config.stylix.fonts.sizes.desktop else 10;
-
-        colorSchemeFile = pkgs.writeText "Stylix.colors" ''
-          [General]
-          ColorScheme=Stylix
-          Name=Stylix
-
-          [Colors:View]
-          BackgroundAlternate=${rgb "base01"}
-          BackgroundNormal=${rgb "base00"}
-          DecorationFocus=${rgb "base0D"}
-          DecorationHover=${rgb "base0D"}
-          ForegroundActive=${rgb "base0D"}
-          ForegroundInactive=${rgb "base04"}
-          ForegroundLink=${rgb "base0D"}
-          ForegroundNegative=${rgb "base08"}
-          ForegroundNeutral=${rgb "base0A"}
-          ForegroundNormal=${rgb "base05"}
-          ForegroundPositive=${rgb "base0B"}
-          ForegroundVisited=${rgb "base0E"}
-
-          [Colors:Window]
-          BackgroundAlternate=${rgb "base01"}
-          BackgroundNormal=${rgb "base00"}
-          DecorationFocus=${rgb "base0D"}
-          DecorationHover=${rgb "base0D"}
-          ForegroundActive=${rgb "base0D"}
-          ForegroundInactive=${rgb "base04"}
-          ForegroundLink=${rgb "base0D"}
-          ForegroundNegative=${rgb "base08"}
-          ForegroundNeutral=${rgb "base0A"}
-          ForegroundNormal=${rgb "base05"}
-          ForegroundPositive=${rgb "base0B"}
-          ForegroundVisited=${rgb "base0E"}
-
-          [Colors:Button]
-          BackgroundAlternate=${rgb "base02"}
-          BackgroundNormal=${rgb "base01"}
-          DecorationFocus=${rgb "base0D"}
-          DecorationHover=${rgb "base0D"}
-          ForegroundActive=${rgb "base0D"}
-          ForegroundInactive=${rgb "base04"}
-          ForegroundLink=${rgb "base0D"}
-          ForegroundNegative=${rgb "base08"}
-          ForegroundNeutral=${rgb "base0A"}
-          ForegroundNormal=${rgb "base05"}
-          ForegroundPositive=${rgb "base0B"}
-          ForegroundVisited=${rgb "base0E"}
-
-          [Colors:Selection]
-          BackgroundAlternate=${rgb "base0D"}
-          BackgroundNormal=${rgb "base0D"}
-          DecorationFocus=${rgb "base0D"}
-          DecorationHover=${rgb "base0D"}
-          ForegroundActive=${rgb "base00"}
-          ForegroundInactive=${rgb "base01"}
-          ForegroundLink=${rgb "base00"}
-          ForegroundNegative=${rgb "base08"}
-          ForegroundNeutral=${rgb "base0A"}
-          ForegroundNormal=${rgb "base00"}
-          ForegroundPositive=${rgb "base0B"}
-          ForegroundVisited=${rgb "base0E"}
-
-          [Colors:Tooltip]
-          BackgroundAlternate=${rgb "base01"}
-          BackgroundNormal=${rgb "base01"}
-          DecorationFocus=${rgb "base0D"}
-          DecorationHover=${rgb "base0D"}
-          ForegroundActive=${rgb "base0D"}
-          ForegroundInactive=${rgb "base04"}
-          ForegroundLink=${rgb "base0D"}
-          ForegroundNegative=${rgb "base08"}
-          ForegroundNeutral=${rgb "base0A"}
-          ForegroundNormal=${rgb "base05"}
-          ForegroundPositive=${rgb "base0B"}
-          ForegroundVisited=${rgb "base0E"}
-
-          [Colors:Header]
-          BackgroundAlternate=${rgb "base00"}
-          BackgroundNormal=${rgb "base01"}
-          DecorationFocus=${rgb "base0D"}
-          DecorationHover=${rgb "base0D"}
-          ForegroundActive=${rgb "base0D"}
-          ForegroundInactive=${rgb "base04"}
-          ForegroundLink=${rgb "base0D"}
-          ForegroundNegative=${rgb "base08"}
-          ForegroundNeutral=${rgb "base0A"}
-          ForegroundNormal=${rgb "base05"}
-          ForegroundPositive=${rgb "base0B"}
-          ForegroundVisited=${rgb "base0E"}
-
-          [WM]
-          activeBackground=${rgb "base01"}
-          activeBlend=${rgb "base0D"}
-          activeForeground=${rgb "base05"}
-          inactiveBackground=${rgb "base00"}
-          inactiveBlend=${rgb "base03"}
-          inactiveForeground=${rgb "base04"}
-        '';
+        desktopSize = toString fontsCfg.sizes.desktop;
       in
       {
         # Exported into UWSM via ~/.config/uwsm/env -> hm-session-vars.sh
@@ -174,19 +69,15 @@ in
           QT_QUICK_CONTROLS_FALLBACK_STYLE = "Fusion";
         };
 
-        xdg.dataFile = lib.optionalAttrs hasStylix {
-          "color-schemes/Stylix.colors".source = colorSchemeFile;
-        };
-
         xdg.configFile."hypr/hyprqt6engine.conf".text = ''
           theme {
-            ${lib.optionalString hasStylix "color_scheme = ${colorSchemeFile}"}
+            color_scheme = ${config.home.homeDirectory}/${cfg.colorScheme}
             icon_theme = ${cfg.iconTheme}
             style = ${cfg.style}
             font = ${fontsCfg.sansSerif.name}
-            font_size = ${toString desktopSize}
+            font_size = ${desktopSize}
             font_fixed = ${fontsCfg.monospace.name}
-            font_fixed_size = ${toString desktopSize}
+            font_fixed_size = ${desktopSize}
           }
 
           misc {

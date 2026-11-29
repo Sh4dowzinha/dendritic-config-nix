@@ -10,7 +10,7 @@
 
         environment.systemPackages = with pkgs; [
           pciutils
-          nvtopPackages.full
+          nvtop
           mesa-demos
           vulkan-tools
           libva-utils
