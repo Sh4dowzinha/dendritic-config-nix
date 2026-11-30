@@ -35,6 +35,10 @@
           animate_mouse_windowdragging = false;
         };
 
+        xwayland = {
+          force_zero_scaling = true;
+        };
+
         general = {
           gaps_in = 5;
           gaps_out = 10;
