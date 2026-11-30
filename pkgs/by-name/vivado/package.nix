@@ -5,64 +5,8 @@
   buildFHSEnv,
   makeDesktopItem,
   writeShellScript,
-
-  # Installer utilities
-  bash,
+  runtimeShell,
   coreutils,
-  findutils,
-  gawk,
-  gnugrep,
-  gnused,
-  getconf,
-  lsb-release,
-
-  # Vivado runtime
-  alsa-lib,
-  at-spi2-atk,
-  cairo,
-  cups,
-  dbus,
-  expat,
-  fontconfig,
-  freetype,
-  gcc,
-  glib,
-  gsettings-desktop-schemas,
-  graphviz,
-  gtk3,
-  hicolor-icon-theme,
-  libdrm,
-  libGL,
-  libgcrypt,
-  libpng,
-  libsecret,
-  libusb1,
-  libuuid,
-  libx11,
-  libxcb,
-  libxcomposite,
-  libxcursor,
-  libxdamage,
-  libxext,
-  libxfixes,
-  libxi,
-  libxinerama,
-  libxkbcommon,
-  libxrandr,
-  libxrender,
-  libxscrnsaver,
-  libxtst,
-  ncurses,
-  ncurses5,
-  nettools,
-  openssl,
-  pango,
-  pixman,
-  stdenv,
-  unzip,
-  which,
-  xdg-utils,
-  zlib,
 }:
 
 let
@@ -73,9 +17,7 @@ let
 
   sfd = requireFile {
     name = sfdName;
-
     hash = "sha256-gYBzQGgTbeRSDVfMiU40vluybKMRyp4QtlNM/7wI8Fk=";
-
     url =
       "https://www.amd.com/en/support/downloads/adaptive-socs-and-fpgas/"
       + "development-tools/2026-1.html";
@@ -94,17 +36,6 @@ let
     '';
   };
 
-  /*
-    AMD's installer assumes an FHS Linux installation.
-
-    It also creates its own temporary directory under /tmp:
-
-      /tmp/TMP_LD_LIB_PATH...
-
-    We patch that path during unpacking so the temporary installer data
-    stays inside the Nix build directory instead of your system /tmp
-    tmpfs.
-  */
   installerScript = writeShellScript "vivado-installer" ''
     set -euo pipefail
 
@@ -112,14 +43,13 @@ let
     installRoot="$2"
     config="$3"
 
-    # Keep AMD's writable state and temporary files on the disk-backed
-    # Nix build filesystem.
+    # Keep AMD's writable state, JVM temp files, and installer data on
+    # the disk-backed Nix build filesystem rather than /tmp tmpfs.
     export HOME="$sourceRoot/.vivado-home"
     export TMPDIR="$sourceRoot/.vivado-tmp"
+    export _JAVA_OPTIONS="-Djava.io.tmpdir=$TMPDIR"
 
-    mkdir -p "$HOME"
-    mkdir -p "$TMPDIR"
-    mkdir -p "$installRoot"
+    mkdir -p "$HOME" "$TMPDIR" "$installRoot"
 
     cd "$sourceRoot"
 
@@ -129,47 +59,34 @@ let
       --config "$config"
   '';
 
-  /*
-    FHS environment used only while AMD's installer is running.
-
-    The installer supplies its own:
-      - JRE
-      - Java libraries
-      - Boost
-      - libstdc++
-      - ncurses/tinfo variants
-      - other native installer libraries
-
-    We therefore only provide the host-side libraries/utilities that
-    its bundled JRE and shell scripts expect.
-  */
   installerFHS = buildFHSEnv {
     name = "vivado-installer";
 
-    targetPkgs = pkgs: [
-      bash
-      coreutils
-      findutils
-      gawk
-      gnugrep
-      gnused
-      getconf
-      lsb-release
+    targetPkgs =
+      pkgs: with pkgs; [
+        bash
+        coreutils
+        findutils
+        gawk
+        gnugrep
+        gnused
+        getconf
+        lsb-release
 
-      glib
-      gtk3
+        glib
+        gtk3
 
-      libx11
-      libxext
-      libxi
-      libxrender
-      libxtst
-      libxcb
+        libx11
+        libxext
+        libxi
+        libxrender
+        libxtst
+        libxcb
 
-      fontconfig
-      freetype
-      zlib
-    ];
+        fontconfig
+        freetype
+        zlib
+      ];
 
     runScript = installerScript;
   };
@@ -180,39 +97,20 @@ let
 
     src = sfd;
 
-    nativeBuildInputs = [
-      bash
-      coreutils
-      findutils
-      gawk
-      gnugrep
-      gnused
-      getconf
-      lsb-release
-    ];
-
     dontConfigure = true;
     dontBuild = true;
-    dontCheckForBrokenSymlinks = true;
+    dontFixup = true;
 
     sourceRoot = "FPGAs_AdaptiveSoCs_Unified_SDI_${version}_${release}";
 
     postUnpack = ''
-      # AMD uses /bin/bash in all of its shell scripts, while NixOS
-      # deliberately doesn't provide a traditional /bin/bash.
       patchShebangs "$sourceRoot"
 
-      # xsetup contains one hard-coded /bin/rm rather than relying on
-      # PATH, so patch that explicitly.
       substituteInPlace "$sourceRoot/xsetup" \
         --replace-fail \
           '/bin/rm' \
           '${coreutils}/bin/rm'
 
-      # AMD's setup-boot-loader.sh hard-codes its temporary native-library
-      # directory below /tmp. Put it below the Nix build directory instead.
-      #
-      # xsetup is invoked with the source tree as $PWD.
       substituteInPlace "$sourceRoot/bin/setup-boot-loader.sh" \
         --replace-fail \
           '/tmp/TMP_LD_LIB_PATH' \
@@ -234,31 +132,34 @@ let
       rm -rf "$installRoot"
       mkdir -p "$installRoot"
 
-      # Run xsetup inside the FHS environment, but have it write to the
-      # writable Nix build directory rather than /nix/store.
+      # Run xsetup inside the FHS env targeting the writable build tree
+      # (buildFHSEnv mounts /nix/store read-only).
       ${installerFHS}/bin/vivado-installer \
         "$PWD" \
         "$installRoot" \
         "$PWD/install-config.txt"
 
-      # AMD's installer generates settings files containing the temporary
-      # installation path. Relocate those paths into the final Nix output.
-
-      # AMD 2026.1 may install components such as DocNav directly alongside
-      # the 2026.1 product tree, so relocate the entire installation root
-      # rather than only $installRoot/2026.1.
-
       mkdir -p "$out"
-      cp -a "$installRoot/." "$out/."
+      cp -a --reflink=auto "$installRoot/." "$out/."
+      rm -rf "$installRoot"
 
+      # Verify and relocate the primary Vivado settings files.
       substituteInPlace \
-        "$out/2026.1/Vivado/.settings64-Vivado.sh" \
-        "$out/2026.1/Vivado/.settings64-Vivado.csh" \
-        "$out/2026.1/Vivado/settings64.sh" \
-        "$out/2026.1/Vivado/settings64.csh" \
+        "$out/${version}/Vivado/.settings64-Vivado.sh" \
+        "$out/${version}/Vivado/.settings64-Vivado.csh" \
+        "$out/${version}/Vivado/settings64.sh" \
+        "$out/${version}/Vivado/settings64.csh" \
         --replace-fail \
           "$installRoot" \
           "$out"
+
+      # Relocate any additional generated settings files (e.g. DocNav).
+      while IFS= read -r -d "" file; do
+        substituteInPlace "$file" --replace-quiet "$installRoot" "$out"
+      done < <(
+        find "$out" -maxdepth 4 -type f \
+          \( -name '*settings64*.sh' -o -name '*settings64*.csh' \) -print0
+      )
 
       runHook postInstall
     '';
@@ -274,97 +175,167 @@ let
     };
   };
 
-  /*
-    Runtime FHS environment.
+  desktopItem = makeDesktopItem {
+    name = "vivado";
+    desktopName = "AMD Vivado";
+    genericName = "FPGA Design Suite";
+    comment = "AMD Vivado FPGA design suite";
+    exec = "vivado %F";
+    icon = "vivado";
+    startupWMClass = "Vivado";
+    terminal = false;
+    startupNotify = false;
+    categories = [
+      "Development"
+      "Electronics"
+    ];
+  };
 
-    This is separate from the installer environment because the installed
-    Vivado binaries have different runtime requirements.
-  */
   vivado = buildFHSEnv {
     pname = "vivado";
     inherit version;
 
-    targetPkgs = pkgs: [
-      bash
-      coreutils
-      unzip
-      which
-      nettools
-      xdg-utils
+    targetPkgs =
+      pkgs: with pkgs; [
+        # Core CLI utilities expected by Vivado's loader, IP packager, and xsim
+        bash
+        bzip2
+        coreutils
+        diffutils
+        findutils
+        gawk
+        gnumake
+        gnugrep
+        gnused
+        gnutar
+        gzip
+        nettools
+        procps
+        unzip
+        util-linux
+        which
+        xdg-utils
+        xz
 
-      # GUI
-      alsa-lib
-      at-spi2-atk
-      cairo
-      cups
-      dbus
-      expat
-      fontconfig
-      freetype
-      glib
-      gsettings-desktop-schemas
-      gtk3
-      hicolor-icon-theme
-      pango
-      pixman
+        # GUI / Desktop
+        alsa-lib
+        at-spi2-atk
+        cairo
+        cups
+        dbus
+        expat
+        fontconfig
+        freetype
+        glib
+        gsettings-desktop-schemas
+        gtk3
+        hicolor-icon-theme
+        pango
+        pixman
 
-      # OpenGL
-      libGL
-      libdrm
+        # OpenGL
+        libGL
+        libdrm
 
-      # X11
-      libx11
-      libxcb
-      libxcomposite
-      libxcursor
-      libxdamage
-      libxext
-      libxfixes
-      libxi
-      libxinerama
-      libxkbcommon
-      libxrandr
-      libxrender
-      libxscrnsaver
-      libxtst
+        # X11
+        libice
+        libsm
+        libx11
+        libxcb
+        libxcomposite
+        libxcursor
+        libxdamage
+        libxext
+        libxfixes
+        libxi
+        libxinerama
+        libxkbcommon
+        libxrandr
+        libxrender
+        libxscrnsaver
+        libxt
+        libxtst
 
-      # Other runtime dependencies
-      gcc
-      graphviz
-      libgcrypt
-      libpng
-      libsecret
-      libusb1
-      libuuid
-      ncurses
-      ncurses5
-      openssl
-      stdenv.cc.cc.lib
-      zlib
-    ];
+        # Runtime, compiler, and JTAG / Hardware Manager libraries
+        gcc
+        graphviz
+        libgcrypt
+        libpng
+        libsecret
+        libusb1
+        libuuid
+        libxcrypt-legacy
+        ncurses
+        ncurses5
+        openssl
+        stdenv.cc.cc.lib
+        systemdLibs
+        zlib
+      ];
 
-    runScript = writeShellScript "vivado" ''
+    runScript = writeShellScript "vivado-run" ''
       set -euo pipefail
 
       vivadoRoot="${vivadoUnwrapped}/${version}/Vivado"
 
-      # Vivado's loader reconstructs LD_LIBRARY_PATH but preserves an
-      # existing value. Keep the FHS compatibility libraries visible.
-      export LD_LIBRARY_PATH="/usr/lib64:''${LD_LIBRARY_PATH:-}"
+      # Wayland/Hyprland & locale compatibility for X11-only Java Swing/Qt tools
+      export _JAVA_AWT_WM_NONREPARENTING=1
+      export LC_NUMERIC=C
+      unset QT_QPA_PLATFORM GDK_BACKEND
 
+      # Keep FHS compatibility libraries visible without introducing a trailing ':'
+      export LD_LIBRARY_PATH="/usr/lib64''${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+
+      # Xilinx's settings64.sh references unset variables; disable nounset/errexit while sourcing
+      set +euo pipefail
       source "$vivadoRoot/settings64.sh"
+      set -euo pipefail
 
-      exec "$vivadoRoot/bin/vivado" "$@"
+      case "''${VIVADO_TOOL:-vivado}" in
+        vivado)
+          exec "$vivadoRoot/bin/vivado" "$@"
+          ;;
+        docnav)
+          if [ -x "${vivadoUnwrapped}/DocNav/docnav" ]; then
+            exec "${vivadoUnwrapped}/DocNav/docnav" "$@"
+          else
+            exec "${vivadoUnwrapped}/${version}/DocNav/docnav" "$@"
+          fi
+          ;;
+        hw_server)
+          exec "$vivadoRoot/bin/hw_server" "$@"
+          ;;
+        shell)
+          exec "''${SHELL:-bash}" "$@"
+          ;;
+        *)
+          exec "$vivadoRoot/bin/''${VIVADO_TOOL}" "$@"
+          ;;
+      esac
     '';
 
     extraInstallCommands = ''
-      install -Dm644 \
-        "${vivadoUnwrapped}/${version}/Vivado/doc/images/Vivado_logo_full_dark.svg" \
-        "$out/share/icons/hicolor/scalable/apps/vivado.svg"
+            install -Dm644 \
+              "${vivadoUnwrapped}/${version}/Vivado/doc/images/Vivado_logo_full_dark.svg" \
+              "$out/share/icons/hicolor/scalable/apps/vivado.svg"
 
-      install -Dm644 \
-        ${desktopItem}/share/applications/vivado.desktop \
-        "$out/share/applications/vivado.desktop"
+            install -Dm644 \
+              ${desktopItem}/share/applications/vivado.desktop \
+              "$out/share/applications/vivado.desktop"
+
+            for tool in docnav hw_server; do
+              cat > "$out/bin/$tool" <<EOF
+      #!${runtimeShell}
+      exec env VIVADO_TOOL="$tool" "$out/bin/vivado" "\$@"
+      EOF
+              chmod +x "$out/bin/$tool"
+            done
+
+            cat > "$out/bin/vivado-fhs" <<EOF
+      #!${runtimeShell}
+      exec env VIVADO_TOOL="shell" "$out/bin/vivado" "\$@"
+      EOF
+            chmod +x "$out/bin/vivado-fhs"
     '';
 
     passthru = {
@@ -374,25 +345,6 @@ let
     meta = vivadoUnwrapped.meta // {
       mainProgram = "vivado";
     };
-  };
-
-  desktopItem = makeDesktopItem {
-    name = "vivado";
-
-    desktopName = "AMD Vivado";
-    genericName = "FPGA Design Suite";
-    comment = "AMD Vivado FPGA design suite";
-
-    exec = "vivado %F";
-    icon = "vivado";
-
-    terminal = false;
-    startupNotify = true;
-
-    categories = [
-      "Development"
-      "Electronics"
-    ];
   };
 
 in

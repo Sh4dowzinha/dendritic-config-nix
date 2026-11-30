@@ -1,5 +1,11 @@
 {
-  flake-file.inputs.nix-gaming.url = "github:fufexan/nix-gaming";
+  flake-file.inputs.nix-gaming = {
+    url = "github:fufexan/nix-gaming";
+    inputs = {
+      flake-parts.follows = "flake-parts";
+      git-hooks.follows = "git-hooks-nix";
+    };
+  };
 
   den.aspects.applications.gaming.defaults = {
     nixos =

@@ -62,13 +62,13 @@ in
           options = {
             desktop = mkOption {
               type = types.int;
-              default = 10;
+              default = 11;
               description = "Base UI font point size (Qt, KDE Plasma).";
             };
 
             small = mkOption {
               type = types.int;
-              default = 8;
+              default = 10;
               description = "Small UI font point size (tooltips, secondary labels).";
             };
 
