@@ -17,7 +17,7 @@
             };
             GUI = {
               AdvancedSettings = true;
-              ApplicationTheme = "dark";
+              ApplicationTheme = "classic";
               HidePasswords = true;
               MinimizeOnClose = true;
               MinimizeOnStartup = true;

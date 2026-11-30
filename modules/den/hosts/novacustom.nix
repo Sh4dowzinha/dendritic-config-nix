@@ -1,4 +1,4 @@
-{ den, ... }:
+{ den, rootPath, ... }:
 {
   den.hosts.x86_64-linux.novacustom = {
     channel = "nixos-unstable";
@@ -21,6 +21,9 @@
       core.preservation-user.enable = true;
 
       desktop.iwd-frontend.tool = "impala";
+      desktop.style.stylix = {
+        image = rootPath + "/assets/wallpapers/komeiji-koishi.png";
+      };
 
       core.network = {
         backend = "networkd";

@@ -4,6 +4,17 @@
       applications.fileManager.dolphin
     ];
 
+    stylix-nixos.targets = {
+      qt.enable = false;
+      gtk.enable = false;
+    };
+
+    stylix-hm.targets = {
+      qt.enable = false;
+      kde.enable = false;
+      gtk.enable = false;
+    };
+
     nixos = { pkgs, ... }: {
       environment.sessionVariables = {
         NIXOS_OZONE_WL = "1";

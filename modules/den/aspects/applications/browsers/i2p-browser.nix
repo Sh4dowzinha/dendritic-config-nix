@@ -54,6 +54,8 @@
         };
       };
 
+    stylix-hm.targets.librewolf.profileNames = [ "i2p" ];
+
     persistHome.directories = [
       ".librewolf/i2p"
     ];

@@ -11,7 +11,7 @@
   };
 
   den.users.registry.sh4dow = {
-    system.uid = 1000;
+    account.uid = 1000;
 
     settings = {
       applications.dev.git = {

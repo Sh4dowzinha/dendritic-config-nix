@@ -69,7 +69,7 @@ in
             description = "User identity information";
           };
 
-          system = mkOption {
+          account = mkOption {
             type = types.submodule {
               options = {
                 uid = mkOption {
