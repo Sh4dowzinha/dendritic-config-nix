@@ -1,4 +1,4 @@
-{ den, ... }:
+{ den, rootPath, ... }:
 {
   den.hosts.x86_64-linux.novacustom = {
     channel = "nixos-unstable";
@@ -12,6 +12,8 @@
         encrypt = true;
       };
 
+      hardware.nitrokey3.pcscd = false;
+
       core.system.linux-kernel.flavour = "zen";
 
       core.security.sudo.wheelNeedsPassword = false;
@@ -19,7 +21,12 @@
       core.preservation.enable = true;
       core.preservation-user.enable = true;
 
-      desktop.iwd-frontend.tool = "impala";
+      desktop = {
+        iwd-frontend.tool = "impala";
+        style.stylix = {
+          image = rootPath + "/assets/wallpapers/komeiji-koishi.png";
+        };
+      };
 
       core.network = {
         backend = "networkd";

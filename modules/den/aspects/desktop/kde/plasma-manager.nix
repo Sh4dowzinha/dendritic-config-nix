@@ -47,10 +47,6 @@
             "Prompt on Open" = false;
           };
         };
-
-        workspace = {
-          lookAndFeel = "org.kde.breezedark.desktop";
-        };
       };
 
       programs.okular = {
