@@ -58,6 +58,10 @@
     nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
     nixpkgs-unstable.url = "github:nixos/nixpkgs/nixos-unstable";
     nvf = {
+      url = "github:notashelf/nvf/023d0142494ae6a62e6ae41e757fbc12be1271c9";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    nvf-unstable = {
       url = "github:notashelf/nvf";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };

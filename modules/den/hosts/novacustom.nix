@@ -12,8 +12,6 @@
         encrypt = true;
       };
 
-      hardware.nitrokey3.pcscd = false;
-
       core.system.linux-kernel.flavour = "zen";
 
       core.security.sudo.wheelNeedsPassword = false;

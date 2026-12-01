@@ -7,7 +7,7 @@ in
     settings = {
       pcscd = mkOption {
         type = types.bool;
-        default = true;
+        default = false;
         description = "Route GnuPG scdaemon through PC/SC instead of its internal CCID driver.";
       };
     };
