@@ -1,7 +1,7 @@
-# modules/den/aspects/desktop/style/stylix.nix
 {
   inputs,
   lib,
+  rootPath,
   ...
 }:
 let
@@ -9,6 +9,7 @@ let
 
   defaultScheme = "gruvbox-dark-hard";
   defaultPolarity = "dark";
+  defaultImage = rootPath + "/assets/wallpapers/nixos.png";
 
   availableSchemes =
     if inputs ? base16-schemes then
@@ -88,7 +89,7 @@ in
       image = mkOption {
         type = types.nullOr types.path;
         default = null;
-        description = "Optional declarative wallpaper path (set per user; host setting acts as fallback).";
+        description = "Declarative wallpaper path (set per user; null inherits from host / default assets/wallpapers/nixos.png).";
       };
     };
 
@@ -108,6 +109,7 @@ in
 
         hostScheme = if hostCfg.scheme != null then hostCfg.scheme else defaultScheme;
         hostPolarity = if hostCfg.polarity != null then hostCfg.polarity else defaultPolarity;
+        hostImage = if hostCfg.image != null then hostCfg.image else defaultImage;
 
         toStylixFont = font: {
           inherit (font) name;
@@ -119,6 +121,7 @@ in
           autoEnable = true;
 
           polarity = hostPolarity;
+          image = hostImage;
 
           fonts =
             (lib.genAttrs [
@@ -149,6 +152,8 @@ in
             light = "breeze";
           };
 
+          opacity.terminal = 0.8;
+
           homeManagerIntegration = {
             autoImport = true;
             followSystem = true;
@@ -156,9 +161,6 @@ in
         }
         // lib.optionalAttrs (hostScheme != "wallpaper") {
           base16Scheme = resolveScheme hostScheme;
-        }
-        // lib.optionalAttrs (hostCfg.image != null) {
-          inherit (hostCfg) image;
         };
       in
       {
@@ -166,7 +168,7 @@ in
 
         assertions = [
           {
-            assertion = hostScheme != "wallpaper" || hostCfg.image != null;
+            assertion = hostScheme != "wallpaper" || hostImage != null;
             message = "host.settings.desktop.style.stylix.scheme = \"wallpaper\" requires host.settings.desktop.style.stylix.image to be set.";
           }
         ];
@@ -194,11 +196,12 @@ in
           else
             defaultScheme;
 
-        effectiveImage = if userCfg.image != null then userCfg.image else hostCfg.image;
-        imageDiffersFromHost = userCfg.image != null && userCfg.image != hostCfg.image;
+        hostImage = if hostCfg.image != null then hostCfg.image else defaultImage;
+        effectiveImage = if userCfg.image != null then userCfg.image else hostImage;
+        imageDiffersFromHost = userCfg.image != null && userCfg.image != hostImage;
 
         userStylix =
-          lib.optionalAttrs (userCfg.image != null) {
+          lib.optionalAttrs imageDiffersFromHost {
             inherit (userCfg) image;
           }
           // lib.optionalAttrs (userCfg.polarity != null) {

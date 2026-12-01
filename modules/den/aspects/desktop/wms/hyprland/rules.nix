@@ -91,9 +91,9 @@ in
           {
             match.class = anyOf [
               "dev\\.noctalia\\.Noctalia"
-              "kitty"
-              "foot"
-              "org\\.kde\\.dolphin"
+              #"kitty"
+              #"foot"
+              #"org\\.kde\\.dolphin"
             ];
             tag = "+blur";
           }

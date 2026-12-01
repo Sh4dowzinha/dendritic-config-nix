@@ -32,6 +32,9 @@ let
 in
 {
   den.aspects.desktop.style.fonts = {
+    # Keep fontconfig ownership here (preserves Symbols Nerd Font + CJK fallbacks)
+    stylix-nixos.targets.fontconfig.enable = false;
+
     settings = {
       monospace = mkFontOption {
         role = "monospace";

@@ -48,10 +48,10 @@
           no_focus_fallback = true;
           allow_tearing = false;
 
-          col = {
-            active_border = lib.mkDefault "rgba(0DB7D455)";
-            inactive_border = lib.mkDefault "rgba(31313600)";
-          };
+          #col = {
+          #  active_border = lib.mkDefault "rgba(0DB7D455)";
+          #  inactive_border = lib.mkDefault "rgba(31313600)";
+          #};
 
           snap = {
             enabled = true;
@@ -95,7 +95,7 @@
               2
             ];
             render_power = 3;
-            color = lib.mkDefault "rgba(00000020)";
+            #color = lib.mkDefault "rgba(00000020)";
           };
         };
 

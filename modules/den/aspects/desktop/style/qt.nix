@@ -19,14 +19,14 @@ in
     settings = {
       style = mkOption {
         type = types.str;
-        default = "Breeze";
-        description = "Qt6 widget style (e.g. Breeze or Fusion).";
+        default = "Darkly";
+        description = "Qt6 widget style (e.g. Darkly, Klassy, Breeze, or Fusion).";
       };
 
       iconTheme = mkOption {
         type = types.nullOr types.str;
         default = null;
-        description = "Icon theme name for Qt6/KDE apps (null follows Stylix polarity: breeze-dark or breeze).";
+        description = "Icon theme name for Qt6/KDE apps (null follows Stylix icons and polarity).";
       };
 
       singleClickActivate = mkOption {
@@ -37,17 +37,29 @@ in
     };
 
     nixos =
-      { pkgs, ... }:
+      { host, pkgs, ... }:
+      let
+        cfg = host.settings.desktop.style.qt;
+
+        stylePackages = {
+          Darkly = [ pkgs.darkly ];
+          Klassy = [ pkgs.klassy ];
+          Breeze = [ pkgs.kdePackages.breeze ];
+          Fusion = [ ];
+        };
+      in
       {
         # Links /lib/qt-6/plugins and /lib/qt-6/qml into /run/current-system/sw
         qt.enable = true;
 
-        environment.systemPackages = with pkgs; [
-          kdePackages.plasma-integration
-          kdePackages.breeze
-          kdePackages.breeze-icons
-          kdePackages.qqc2-desktop-style
-        ];
+        environment.systemPackages =
+          with pkgs;
+          [
+            kdePackages.plasma-integration
+            kdePackages.breeze-icons
+            kdePackages.qqc2-desktop-style
+          ]
+          ++ (stylePackages.${cfg.style} or [ ]);
       };
 
     homeManager =
@@ -60,118 +72,76 @@ in
       let
         cfg = host.settings.desktop.style.qt;
         fontsCfg = host.settings.desktop.style.fonts;
-        hasStylix = config.lib ? stylix;
         colors = config.lib.stylix.colors;
 
         rgb = slot: "${colors."${slot}-rgb-r"},${colors."${slot}-rgb-g"},${colors."${slot}-rgb-b"}";
 
+        sansName = fontsCfg.sansSerif.name;
+        monoName = fontsCfg.monospace.name;
+        desktopSize = fontsCfg.sizes.desktop or config.stylix.fonts.sizes.desktop;
+        smallSize = fontsCfg.sizes.small or (lib.max 6 (desktopSize - 2));
+
         iconTheme =
           if cfg.iconTheme != null then
             cfg.iconTheme
-          else if hasStylix && config.stylix.polarity == "light" then
+          else if config.stylix.icons.enable then
+            if config.stylix.polarity == "light" then config.stylix.icons.light else config.stylix.icons.dark
+          else if config.stylix.polarity == "light" then
             "breeze"
           else
             "breeze-dark";
 
-        colorGroups = ''
-          [Colors:View]
-          BackgroundAlternate=${rgb "base01"}
-          BackgroundNormal=${rgb "base00"}
-          DecorationFocus=${rgb "base0D"}
-          DecorationHover=${rgb "base0D"}
-          ForegroundActive=${rgb "base0D"}
-          ForegroundInactive=${rgb "base04"}
-          ForegroundLink=${rgb "base0D"}
-          ForegroundNegative=${rgb "base08"}
-          ForegroundNeutral=${rgb "base0A"}
-          ForegroundNormal=${rgb "base05"}
-          ForegroundPositive=${rgb "base0B"}
-          ForegroundVisited=${rgb "base0E"}
+        mkColorGroup =
+          name:
+          {
+            bgNormal ? "base00",
+            bgAlt ? "base01",
+            fgNormal ? "base05",
+            fgActive ? "base0D",
+            fgInactive ? "base04",
+            fgLink ? "base0D",
+          }:
+          ''
+            [Colors:${name}]
+            BackgroundAlternate=${rgb bgAlt}
+            BackgroundNormal=${rgb bgNormal}
+            DecorationFocus=${rgb "base0D"}
+            DecorationHover=${rgb "base0D"}
+            ForegroundActive=${rgb fgActive}
+            ForegroundInactive=${rgb fgInactive}
+            ForegroundLink=${rgb fgLink}
+            ForegroundNegative=${rgb "base08"}
+            ForegroundNeutral=${rgb "base0A"}
+            ForegroundNormal=${rgb fgNormal}
+            ForegroundPositive=${rgb "base0B"}
+            ForegroundVisited=${rgb "base0E"}
+          '';
 
-          [Colors:Window]
-          BackgroundAlternate=${rgb "base01"}
-          BackgroundNormal=${rgb "base00"}
-          DecorationFocus=${rgb "base0D"}
-          DecorationHover=${rgb "base0D"}
-          ForegroundActive=${rgb "base0D"}
-          ForegroundInactive=${rgb "base04"}
-          ForegroundLink=${rgb "base0D"}
-          ForegroundNegative=${rgb "base08"}
-          ForegroundNeutral=${rgb "base0A"}
-          ForegroundNormal=${rgb "base05"}
-          ForegroundPositive=${rgb "base0B"}
-          ForegroundVisited=${rgb "base0E"}
-
-          [Colors:Button]
-          BackgroundAlternate=${rgb "base02"}
-          BackgroundNormal=${rgb "base01"}
-          DecorationFocus=${rgb "base0D"}
-          DecorationHover=${rgb "base0D"}
-          ForegroundActive=${rgb "base0D"}
-          ForegroundInactive=${rgb "base04"}
-          ForegroundLink=${rgb "base0D"}
-          ForegroundNegative=${rgb "base08"}
-          ForegroundNeutral=${rgb "base0A"}
-          ForegroundNormal=${rgb "base05"}
-          ForegroundPositive=${rgb "base0B"}
-          ForegroundVisited=${rgb "base0E"}
-
-          [Colors:Selection]
-          BackgroundAlternate=${rgb "base0D"}
-          BackgroundNormal=${rgb "base0D"}
-          DecorationFocus=${rgb "base0D"}
-          DecorationHover=${rgb "base0D"}
-          ForegroundActive=${rgb "base00"}
-          ForegroundInactive=${rgb "base01"}
-          ForegroundLink=${rgb "base00"}
-          ForegroundNegative=${rgb "base08"}
-          ForegroundNeutral=${rgb "base0A"}
-          ForegroundNormal=${rgb "base00"}
-          ForegroundPositive=${rgb "base0B"}
-          ForegroundVisited=${rgb "base0E"}
-
-          [Colors:Tooltip]
-          BackgroundAlternate=${rgb "base01"}
-          BackgroundNormal=${rgb "base01"}
-          DecorationFocus=${rgb "base0D"}
-          DecorationHover=${rgb "base0D"}
-          ForegroundActive=${rgb "base0D"}
-          ForegroundInactive=${rgb "base04"}
-          ForegroundLink=${rgb "base0D"}
-          ForegroundNegative=${rgb "base08"}
-          ForegroundNeutral=${rgb "base0A"}
-          ForegroundNormal=${rgb "base05"}
-          ForegroundPositive=${rgb "base0B"}
-          ForegroundVisited=${rgb "base0E"}
-
-          [Colors:Header]
-          BackgroundAlternate=${rgb "base00"}
-          BackgroundNormal=${rgb "base01"}
-          DecorationFocus=${rgb "base0D"}
-          DecorationHover=${rgb "base0D"}
-          ForegroundActive=${rgb "base0D"}
-          ForegroundInactive=${rgb "base04"}
-          ForegroundLink=${rgb "base0D"}
-          ForegroundNegative=${rgb "base08"}
-          ForegroundNeutral=${rgb "base0A"}
-          ForegroundNormal=${rgb "base05"}
-          ForegroundPositive=${rgb "base0B"}
-          ForegroundVisited=${rgb "base0E"}
-
-          [Colors:Complementary]
-          BackgroundAlternate=${rgb "base01"}
-          BackgroundNormal=${rgb "base00"}
-          DecorationFocus=${rgb "base0D"}
-          DecorationHover=${rgb "base0D"}
-          ForegroundActive=${rgb "base0D"}
-          ForegroundInactive=${rgb "base04"}
-          ForegroundLink=${rgb "base0D"}
-          ForegroundNegative=${rgb "base08"}
-          ForegroundNeutral=${rgb "base0A"}
-          ForegroundNormal=${rgb "base05"}
-          ForegroundPositive=${rgb "base0B"}
-          ForegroundVisited=${rgb "base0E"}
-        '';
+        colorGroups = lib.concatStringsSep "\n" [
+          (mkColorGroup "View" { })
+          (mkColorGroup "Window" { })
+          (mkColorGroup "Button" {
+            bgNormal = "base01";
+            bgAlt = "base02";
+          })
+          (mkColorGroup "Selection" {
+            bgNormal = "base0D";
+            bgAlt = "base0D";
+            fgNormal = "base00";
+            fgActive = "base00";
+            fgInactive = "base01";
+            fgLink = "base00";
+          })
+          (mkColorGroup "Tooltip" {
+            bgNormal = "base01";
+            bgAlt = "base01";
+          })
+          (mkColorGroup "Header" {
+            bgNormal = "base01";
+            bgAlt = "base00";
+          })
+          (mkColorGroup "Complementary" { })
+        ];
 
         wmColors = ''
           activeBackground=${rgb "base01"}
@@ -193,26 +163,24 @@ in
         '';
       in
       {
+        # Exported into UWSM via ~/.config/uwsm/env -> hm-session-vars.sh
         home.sessionVariables = {
           QT_QPA_PLATFORMTHEME = "kde";
           QT_QUICK_CONTROLS_STYLE = "org.kde.desktop";
           QT_QUICK_CONTROLS_FALLBACK_STYLE = "Fusion";
         };
 
-        xdg.dataFile = lib.optionalAttrs hasStylix {
-          "color-schemes/Stylix.colors".source = colorSchemeFile;
-        };
+        xdg.dataFile."color-schemes/Stylix.colors".source = colorSchemeFile;
 
         xdg.configFile."kdeglobals".text = ''
           [General]
-          ${lib.optionalString hasStylix ''
-            ColorScheme=Stylix
-            Name=Stylix
-          ''}font=${mkQtFont fontsCfg.sansSerif.name fontsCfg.sizes.desktop 400}
-          fixed=${mkQtFont fontsCfg.monospace.name fontsCfg.sizes.desktop 400}
-          menuFont=${mkQtFont fontsCfg.sansSerif.name fontsCfg.sizes.desktop 400}
-          toolBarFont=${mkQtFont fontsCfg.sansSerif.name fontsCfg.sizes.desktop 400}
-          smallestReadableFont=${mkQtFont fontsCfg.sansSerif.name fontsCfg.sizes.small 400}
+          ColorScheme=Stylix
+          Name=Stylix
+          font=${mkQtFont sansName desktopSize 400}
+          fixed=${mkQtFont monoName desktopSize 400}
+          menuFont=${mkQtFont sansName desktopSize 400}
+          toolBarFont=${mkQtFont sansName desktopSize 400}
+          smallestReadableFont=${mkQtFont sansName smallSize 400}
 
           [Icons]
           Theme=${iconTheme}
@@ -222,9 +190,9 @@ in
           widgetStyle=${cfg.style}
 
           [WM]
-          activeFont=${mkQtFont fontsCfg.sansSerif.name fontsCfg.sizes.desktop 700}
-          ${lib.optionalString hasStylix wmColors}
-          ${lib.optionalString hasStylix colorGroups}
+          activeFont=${mkQtFont sansName desktopSize 700}
+          ${wmColors}
+          ${colorGroups}
         '';
       };
   };

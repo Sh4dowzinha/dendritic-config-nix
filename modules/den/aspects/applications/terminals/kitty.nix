@@ -16,14 +16,18 @@
           };
 
           settings = {
-            repaint_delay = 8;
-            input_delay = 0;
-            sync_to_monitor = "no";
-            confirm_os_window_close = "2";
+            # Cursor
+            cursor_shape = "beam";
+            cursor_trail = 1;
+
+            # Padding
+            window_margin_width = 21.75;
+
+            # No stupid close confirmation
+            confirm_os_window_close = 0;
+
             enable_audio_bell = "no";
-            copy_on_select = "yes";
-            cursor_trail = 3;
-            scrollback_lines = "20000";
+            scrollback_lines = "10000";
           };
 
           keybindings = {
