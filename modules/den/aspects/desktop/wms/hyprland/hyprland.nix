@@ -6,9 +6,7 @@
       desktop.uwsm
       desktop.noctalia
       desktop.noctalia-greeter
-      desktop.style.cursor
       desktop.style.qt
-      desktop.style.gtk
 
       applications.fileManager.dolphin
     ];
@@ -52,6 +50,8 @@
     homeManager =
       { host, ... }:
       {
+        services.hyprpaper.enable = true;
+
         wayland.windowManager.hyprland = {
           enable = true;
           package = null;
@@ -64,15 +64,6 @@
             binds = {
               autoLoad = true;
               content = ./lua/binds.lua;
-            };
-            "90-noctalia-theme" = {
-              autoLoad = true;
-              content = ''
-                local ok, noctalia = pcall(require, "noctalia")
-                if ok and type(noctalia) == "table" and noctalia.apply_theme then
-                  noctalia.apply_theme()
-                end
-              '';
             };
           };
         };

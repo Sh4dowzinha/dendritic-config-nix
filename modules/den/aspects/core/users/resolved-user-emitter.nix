@@ -6,9 +6,9 @@
       { user, ... }:
       {
         inherit (user) name userName groups;
-        uid = user.system.uid or null;
-        gid = user.system.gid or null;
-        linger = user.system.linger or false;
+        uid = user.account.uid or null;
+        gid = user.account.gid or null;
+        linger = user.account.linger or false;
         displayName = user.identity.displayName or "";
         sshKeys = map (k: k.key) (user.identity.sshKeys or [ ]);
       };

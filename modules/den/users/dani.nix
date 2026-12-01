@@ -16,7 +16,7 @@
   };
 
   den.users.registry.dani = {
-    system.uid = 1002;
+    account.uid = 1002;
 
     settings = {
       applications.dev.git = {

@@ -10,6 +10,7 @@
 
       # Theming
       desktop.style.fonts
+      desktop.style.stylix
 
       # Virtualization
       #virtualization.libvirt

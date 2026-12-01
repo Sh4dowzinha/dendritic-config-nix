@@ -1,24 +1,13 @@
-{ den, ... }: {
+{
   den.aspects.applications.terminals.kitty = {
     homeManager =
       {
         config,
-        host,
-        user,
-        lib,
         ...
       }:
-      let
-        fontsCfg = host.settings.desktop.style.fonts;
-      in
       {
         programs.kitty = {
           enable = true;
-
-          font = {
-            name = lib.mkDefault fontsCfg.monospace.name;
-            size = lib.mkDefault fontsCfg.sizes.terminal;
-          };
 
           shellIntegration = {
             enableBashIntegration = config.programs.bash.enable;
@@ -27,14 +16,18 @@
           };
 
           settings = {
-            repaint_delay = 8;
-            input_delay = 0;
-            sync_to_monitor = "no";
-            confirm_os_window_close = "2";
+            # Cursor
+            cursor_shape = "beam";
+            cursor_trail = 1;
+
+            # Padding
+            window_margin_width = 21.75;
+
+            # No stupid close confirmation
+            confirm_os_window_close = 0;
+
             enable_audio_bell = "no";
-            copy_on_select = "yes";
-            cursor_trail = 3;
-            scrollback_lines = "20000";
+            scrollback_lines = "10000";
           };
 
           keybindings = {
@@ -44,10 +37,6 @@
             "ctrl+shift+left" = "none";
             "ctrl+shift+right" = "none";
           };
-
-          extraConfig = lib.mkIf (user.hasAspect den.aspects.desktop.noctalia) ''
-            globinclude themes/noctalia.conf
-          '';
         };
       };
   };

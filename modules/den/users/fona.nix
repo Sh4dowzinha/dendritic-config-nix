@@ -5,7 +5,7 @@
   };
 
   den.users.registry.fona = {
-    system.uid = 1003;
+    account.uid = 1003;
 
     settings = {
       applications.dev.git = {
