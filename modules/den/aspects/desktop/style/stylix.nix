@@ -37,7 +37,8 @@ in
 {
   flake-file.inputs = {
     stylix = {
-      url = "github:nix-community/stylix/release-26.05";
+      # Temporary 26.11 pin; replace with "github:nix-community/stylix/release-26.11" once branched
+      url = "github:nix-community/stylix/3482216365d1a373c31b5d500a8671ff78f66a10";
       inputs = {
         nixpkgs.follows = "nixpkgs";
         flake-parts.follows = "flake-parts";
