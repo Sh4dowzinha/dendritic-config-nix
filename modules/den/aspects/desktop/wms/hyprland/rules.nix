@@ -91,7 +91,7 @@ in
           {
             match.class = anyOf [
               "dev\\.noctalia\\.Noctalia"
-              #"kitty"
+              "kitty"
               #"foot"
               #"org\\.kde\\.dolphin"
             ];

@@ -1,4 +1,4 @@
-{ lib, ... }: {
+{
   den.aspects.desktop.hyprland = {
     homeManager.wayland.windowManager.hyprland.settings = {
       monitor = [
@@ -48,11 +48,6 @@
           no_focus_fallback = true;
           allow_tearing = false;
 
-          #col = {
-          #  active_border = lib.mkDefault "rgba(0DB7D455)";
-          #  inactive_border = lib.mkDefault "rgba(31313600)";
-          #};
-
           snap = {
             enabled = true;
             window_gap = 4;
@@ -62,8 +57,8 @@
         };
 
         decoration = {
-          rounding_power = 2.5;
-          rounding = 18;
+          rounding = 20;
+          rounding_power = 2;
 
           dim_inactive = true;
           dim_strength = 0.05;
@@ -71,20 +66,9 @@
 
           blur = {
             enabled = true;
+            passes = 2;
+            size = 3;
             xray = true;
-            special = false;
-            new_optimizations = true;
-            size = 10;
-            passes = 3;
-            brightness = 1;
-            noise = 0.05;
-            contrast = 0.89;
-            vibrancy = 0.5;
-            vibrancy_darkness = 0.5;
-            popups = false;
-            popups_ignorealpha = 0.6;
-            input_methods = true;
-            input_methods_ignorealpha = 0.8;
           };
 
           shadow = {
@@ -95,7 +79,6 @@
               2
             ];
             render_power = 3;
-            #color = lib.mkDefault "rgba(00000020)";
           };
         };
 
