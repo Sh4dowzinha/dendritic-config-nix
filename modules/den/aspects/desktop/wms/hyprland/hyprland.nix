@@ -11,6 +11,9 @@
       applications.fileManager.dolphin
     ];
 
+    # Disable hyprpaper target, noctalia handles it
+    stylix-hm.targets.hyprland.hyprpaper.enable = false;
+
     nixos =
       { pkgs, ... }:
       {
@@ -50,7 +53,8 @@
     homeManager =
       { host, ... }:
       {
-        services.hyprpaper.enable = true;
+        services.hyprpolkitagent.enable = true;
+        home.pointerCursor.hyprcursor.enable = true;
 
         wayland.windowManager.hyprland = {
           enable = true;

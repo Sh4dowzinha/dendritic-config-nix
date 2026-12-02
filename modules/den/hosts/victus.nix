@@ -110,6 +110,7 @@
       desktop.hyprland
 
       applications.engineering.boards
+      applications.engineering.rpi-utils
     ];
 
     nixos =
@@ -159,8 +160,7 @@
       };
 
     dani = {
-      includes = with den.aspects; [
-        applications.browsers.brave-origin
+      includes = [
       ];
     };
   };

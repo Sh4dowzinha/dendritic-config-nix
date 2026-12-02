@@ -22,6 +22,10 @@
       applications.dev.git = {
         github.username = "daniel0alves";
       };
+
+      desktop.default-applications = {
+        browser = "brave-origin";
+      };
     };
 
     identity = {

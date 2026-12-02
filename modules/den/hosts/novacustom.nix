@@ -98,6 +98,7 @@
 
       applications.engineering.vivado
       applications.engineering.boards
+      applications.engineering.rpi-utils
     ];
 
     nixos = _: {
