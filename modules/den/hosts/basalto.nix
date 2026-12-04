@@ -14,7 +14,7 @@
 
       hardware.gpu.intel.legacy = true;
 
-      core.system.linux-kernel.flavour = "zen";
+      core.system.linux-kernel.flavour = "lts";
 
       core.security.sudo.wheelNeedsPassword = false;
 
