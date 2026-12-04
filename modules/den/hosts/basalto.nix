@@ -27,6 +27,7 @@
     includes = with den.aspects; [
       roles.default
       roles.workstation
+      roles.dev
 
       hardware.cpu.intel
       hardware.gpu.intel

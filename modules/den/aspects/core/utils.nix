@@ -19,7 +19,6 @@
         wget
         netcat
         tcpdump
-        vim
       ];
     };
   };
