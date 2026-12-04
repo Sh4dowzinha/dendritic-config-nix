@@ -46,10 +46,17 @@
             priority = 100;
           };
 
-          openlab = {
+          hackerschool = {
             ssid = "HackerSchool_Lab_5G";
             auth = "wpa-psk";
-            sopsKey = "wifi/openlab-psk";
+            sopsKey = "wifi/hackerschool-psk";
+            priority = 100;
+          };
+
+          VladimirComputin = {
+            ssid = "VladimirComputin";
+            auth = "wpa-psk";
+            sopsKey = "wifi/VladimirComputin-psk";
             priority = 100;
           };
 
