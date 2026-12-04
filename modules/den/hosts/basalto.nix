@@ -1,7 +1,7 @@
 { den, ... }:
 {
   den.hosts.x86_64-linux.basalto = {
-    channel = "nixos-unstable";
+    channel = "nixos-stable";
     system-owner = "fona";
     keyboard.layout = "us";
     timezone = "Europe/Lisbon";
@@ -19,7 +19,7 @@
       core.security.sudo.wheelNeedsPassword = false;
 
       core.preservation.enable = true;
-      core.preservation-user.enable = false;
+      core.preservation-user.enable = true;
     };
   };
 
@@ -27,18 +27,13 @@
     includes = with den.aspects; [
       roles.default
       roles.workstation
-      roles.gaming
-      roles.dev
-      roles.dev-gui
-      roles.messaging
-      roles.media
 
       hardware.cpu.intel
       hardware.gpu.intel
       hardware.laptop
       hardware.razer
 
-      desktop.kde
+      desktop.hyprland
     ];
 
     nixos = {
@@ -48,9 +43,7 @@
     };
 
     fona = {
-      includes = with den.aspects; [
-        applications.browsers.brave-origin
-        applications.gaming.prismlauncher
+      includes = [
       ];
     };
   };
