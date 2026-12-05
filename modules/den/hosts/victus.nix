@@ -111,6 +111,8 @@
 
       applications.engineering.boards
       applications.engineering.rpi-utils
+
+      services.llama-cpp
     ];
 
     nixos =
