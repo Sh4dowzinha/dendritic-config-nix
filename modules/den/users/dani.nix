@@ -8,8 +8,8 @@
         };
 
         shellAbbrs = {
-          ist = "cd ~/Documents/Documents_arch/IST/";
-          aed = "cd ~/Documents/Documents_arch/IST/aed";
+          ist = "cd ~/Documents/IST/";
+          aed = "cd ~/Documents/IST/aed";
         };
       };
     };
