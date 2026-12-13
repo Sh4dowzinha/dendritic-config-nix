@@ -9,6 +9,7 @@
       desktop.style.qt
 
       applications.fileManager.dolphin
+      applications.productivity.okular
     ];
 
     # Disable hyprpaper target, noctalia handles it
