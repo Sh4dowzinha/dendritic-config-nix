@@ -2,6 +2,7 @@
   den.aspects.desktop.kde = {
     includes = with den.aspects; [
       applications.fileManager.dolphin
+      applications.productivity.okular
     ];
 
     nixos = { pkgs, ... }: {

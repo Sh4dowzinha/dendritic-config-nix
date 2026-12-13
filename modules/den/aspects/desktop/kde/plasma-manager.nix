@@ -48,15 +48,6 @@
           };
         };
       };
-
-      programs.okular = {
-        enable = true;
-        performance.memoryUsage = "Aggressive";
-        general = {
-          obeyDrm = false;
-          openFileInTabs = true;
-        };
-      };
     };
   };
 }
