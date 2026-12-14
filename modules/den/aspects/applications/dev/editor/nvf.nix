@@ -27,7 +27,7 @@
         )
       ];
 
-    homeManager = {
+    homeManager = _: {
       programs.nvf = {
         enable = true;
         settings.vim = {

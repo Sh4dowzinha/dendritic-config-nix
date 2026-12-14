@@ -27,7 +27,7 @@
       )
     ];
 
-    homeManager = {
+    homeManager = _: {
       programs.plasma = {
         enable = true;
         immutableByDefault = true;

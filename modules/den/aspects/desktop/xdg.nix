@@ -26,7 +26,7 @@
       };
     };
 
-    homeManager = {
+    homeManager = _: {
       xdg = {
         enable = true;
         autostart.enable = true;

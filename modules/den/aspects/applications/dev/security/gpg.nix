@@ -1,7 +1,7 @@
 { den, ... }:
 {
   den.aspects.applications.dev.security.gpg = {
-    nixos = {
+    nixos = _: {
       hardware.gpgSmartcards.enable = true;
     };
 

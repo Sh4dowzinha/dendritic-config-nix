@@ -1,6 +1,6 @@
 {
   den.aspects.core.system.appimage = {
-    nixos = {
+    nixos = _: {
       programs.appimage = {
         enable = true;
         binfmt = true;

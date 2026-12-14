@@ -1,7 +1,7 @@
 { lib, ... }:
 {
   den.aspects.core.nix = {
-    nixos = {
+    nixos = _: {
       nix = {
         channel.enable = false;
 

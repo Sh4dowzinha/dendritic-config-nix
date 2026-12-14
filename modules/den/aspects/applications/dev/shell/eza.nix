@@ -1,6 +1,6 @@
 {
   den.aspects.applications.dev.shell.eza = {
-    homeManager = {
+    homeManager = _: {
       programs.eza = {
         enable = true;
         enableBashIntegration = true;

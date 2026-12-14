@@ -8,7 +8,7 @@
   };
 
   den.aspects.core.system.disko = {
-    nixos = {
+    nixos = _: {
       imports = [ inputs.disko.nixosModules.disko ];
     };
   };

@@ -1,6 +1,6 @@
 {
   den.aspects.applications.shell.zoxide = {
-    homeManager = {
+    homeManager = _: {
       programs.zoxide = {
         enable = true;
         enableBashIntegration = true;

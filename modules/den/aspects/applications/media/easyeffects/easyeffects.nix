@@ -1,10 +1,10 @@
 {
   den.aspects.applications.media.easyeffects = {
-    nixos = {
+    nixos = _: {
       programs.noisetorch.enable = true;
     };
 
-    homeManager = {
+    homeManager = _: {
       services.easyeffects.enable = true;
 
       xdg.dataFile = {

@@ -1,7 +1,7 @@
 { lib, ... }:
 {
   den.aspects.core.system.zram-swap = {
-    nixos = {
+    nixos = _: {
       zramSwap = {
         enable = true;
         # zram pages live in RAM; keep the cap modest so reclaiming into it

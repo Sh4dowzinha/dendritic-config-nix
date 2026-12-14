@@ -1,6 +1,6 @@
 {
   den.aspects.applications.dev.shell.starship = {
-    homeManager = {
+    homeManager = _: {
       programs.starship = {
         enable = true;
         enableTransience = true;

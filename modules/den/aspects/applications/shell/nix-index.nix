@@ -11,7 +11,7 @@
       inputs.nix-index-database.homeModules.default
     ];
 
-    homeManager = {
+    homeManager = _: {
       programs.command-not-found.enable = false;
       programs.nix-index = {
         enable = true;

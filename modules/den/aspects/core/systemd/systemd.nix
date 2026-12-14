@@ -1,7 +1,7 @@
 { lib, ... }:
 {
   den.aspects.core.systemd = {
-    nixos = {
+    nixos = _: {
       systemd.tmpfiles.rules = [
         "d /var/lib/systemd/coredump 0755 root root 7d"
       ];

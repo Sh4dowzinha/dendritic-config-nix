@@ -1,6 +1,6 @@
 {
   den.aspects.applications.shell.fish = {
-    homeManager = {
+    homeManager = _: {
       programs.fish = {
         enable = true;
         interactiveShellInit = ''
