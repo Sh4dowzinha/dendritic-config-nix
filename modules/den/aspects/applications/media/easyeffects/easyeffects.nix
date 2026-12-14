@@ -4,7 +4,7 @@
       programs.noisetorch.enable = true;
     };
 
-    homeManager = {
+    homeManager = _: {
       services.easyeffects.enable = true;
 
       xdg.dataFile = {

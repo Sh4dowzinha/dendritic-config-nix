@@ -1,6 +1,6 @@
 {
   den.aspects.applications.messaging.thunderbird = {
-    homeManager = {
+    homeManager = _: {
       programs.thunderbird = {
         enable = true;
         languagePacks = [

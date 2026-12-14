@@ -1,6 +1,6 @@
 {
   den.aspects.applications.messaging.zapzap = {
-    homeManager = {
+    homeManager = _: {
       programs.zapzap = {
         enable = true;
         settings = {

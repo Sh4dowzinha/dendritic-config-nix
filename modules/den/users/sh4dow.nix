@@ -1,6 +1,6 @@
 {
   den.aspects.sh4dow = {
-    homeManager = {
+    homeManager = _: {
       programs.gpg.publicKeys = [
         {
           source = ./pubkeys/sh4dow.asc;

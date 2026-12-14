@@ -171,7 +171,7 @@ in
         };
       };
 
-    homeManager = {
+    homeManager = _: {
       fonts.fontconfig.enable = true;
     };
   };

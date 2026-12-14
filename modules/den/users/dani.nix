@@ -1,6 +1,6 @@
 {
   den.aspects.dani = {
-    homeManager = {
+    homeManager = _: {
       programs.fish = {
         functions = {
           vpnon = "sudo systemctl start wg-quick-victus.service";

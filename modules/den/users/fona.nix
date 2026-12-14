@@ -1,6 +1,6 @@
 {
   den.aspects.fona = {
-    homeManager = {
+    homeManager = _: {
     };
   };
 

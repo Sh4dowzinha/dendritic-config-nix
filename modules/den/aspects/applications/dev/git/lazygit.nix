@@ -1,6 +1,6 @@
 {
   den.aspects.applications.dev.git.lazygit = {
-    homeManager = {
+    homeManager = _: {
       programs.lazygit = {
         enable = true;
         settings = {

@@ -1,6 +1,6 @@
 {
   den.aspects.applications.terminals.alacritty = {
-    homeManager = {
+    homeManager = _: {
       programs.alacritty = {
         enable = true;
         settings = {

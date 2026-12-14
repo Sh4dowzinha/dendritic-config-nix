@@ -1,6 +1,6 @@
 {
   den.aspects.applications.shell.search = {
-    homeManager = {
+    homeManager = _: {
       programs = {
         fd = {
           enable = true;
