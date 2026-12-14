@@ -103,9 +103,7 @@
       services.network.mullvad-vpn
       services.network.i2pd
 
-      applications.engineering.vivado
       applications.engineering.boards
-      applications.engineering.rpi-utils
     ];
 
     nixos = _: {
