@@ -1,6 +1,6 @@
 {
   den.aspects.core.system.firmware = {
-    nixos = {
+    nixos = _: {
       hardware.enableRedistributableFirmware = true;
       services.fwupd.enable = true;
     };

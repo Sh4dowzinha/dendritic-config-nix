@@ -7,7 +7,7 @@
       ];
     };
 
-    nixos = {
+    nixos = _: {
       documentation = {
         enable = true;
         dev.enable = true;

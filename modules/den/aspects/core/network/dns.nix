@@ -1,7 +1,7 @@
 { lib, ... }:
 {
   den.aspects.core.network.dns = {
-    nixos = {
+    nixos = _: {
       services.resolved = {
         enable = true;
         settings.Resolve = {

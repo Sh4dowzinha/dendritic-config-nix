@@ -1,7 +1,7 @@
 { lib, ... }:
 {
   den.aspects.desktop.noctalia = {
-    nixos = {
+    nixos = _: {
       services = {
         upower.enable = lib.mkDefault true;
         power-profiles-daemon.enable = lib.mkDefault true;

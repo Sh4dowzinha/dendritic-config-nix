@@ -1,6 +1,6 @@
 {
   den.aspects.applications.media.easyeffects = {
-    nixos = {
+    nixos = _: {
       programs.noisetorch.enable = true;
     };
 

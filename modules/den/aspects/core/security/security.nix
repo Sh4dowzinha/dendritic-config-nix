@@ -1,6 +1,6 @@
 {
   den.aspects.core.security = {
-    nixos = {
+    nixos = _: {
       security = {
         polkit = {
           enable = true;
