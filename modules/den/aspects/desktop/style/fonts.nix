@@ -29,11 +29,15 @@ let
     };
 
   resolvePkg = pkgs: path: lib.getAttrFromPath (lib.splitString "." path) pkgs;
+
+  # Maps { "Requested Font" = [ "Substitute 1" "Substitute 2" ]; } into fonts.fontconfig.aliases
+  mkAliases = lib.mapAttrs (_: accept: { inherit accept; });
 in
 {
   den.aspects.desktop.style.fonts = {
     # Keep fontconfig ownership here (preserves Symbols Nerd Font + CJK fallbacks)
     stylix-nixos.targets.fontconfig.enable = false;
+    stylix-hm.targets.fontconfig.enable = false;
 
     settings = {
       monospace = mkFontOption {
@@ -89,7 +93,30 @@ in
       cjk = mkOption {
         type = types.bool;
         default = true;
-        description = "Install noto-fonts-cjk for CJK glyph coverage.";
+        description = "Install noto-fonts-cjk-{sans,serif} for CJK glyph coverage.";
+      };
+
+      subpixel = mkOption {
+        type = types.submodule {
+          options = {
+            rgba = mkOption {
+              type = types.enum [
+                "none"
+                "rgb"
+                "bgr"
+                "vrgb"
+                "vbgr"
+              ];
+              default = "none";
+              description = ''
+                Fontconfig subpixel layout ("none" for HiDPI/OLED/fractional scaling,
+                "rgb" for standard 1080p RGB LCD panels).
+              '';
+            };
+          };
+        };
+        default = { };
+        description = "Per-host Fontconfig subpixel rendering configuration.";
       };
     };
 
@@ -121,11 +148,14 @@ in
               (pkg cfg.serif.package)
               (pkg cfg.emoji.package)
 
-              # Fallbacks, metric-compatible MS replacements, and UI icons
+              # Fallbacks, metric-compatible MS/PostScript replacements, and UI icons
               pkgs.nerd-fonts.symbols-only
               pkgs.noto-fonts
               pkgs.liberation_ttf
+              pkgs.gyre-fonts
               pkgs.material-symbols
+              pkgs.carlito
+              pkgs.caladea
             ]
             ++ lib.optionals cfg.cjk [
               pkgs.noto-fonts-cjk-sans
@@ -135,7 +165,10 @@ in
 
           fontconfig = {
             enable = true;
+            cache32Bit = true;
             useEmbeddedBitmaps = true;
+            subpixel.rgba = cfg.subpixel.rgba;
+
             defaultFonts = {
               monospace = lib.mkDefault (
                 lib.unique (
@@ -167,11 +200,37 @@ in
                 cfg.emoji.name
               ];
             };
+
+            aliases = mkAliases {
+              # Compact PostScript names used in LaTeX PDFs (30-metric-aliases only maps spaced names)
+              "NimbusRomNo9L" = [
+                "TeX Gyre Termes"
+                "Liberation Serif"
+              ];
+              "NimbusSanL" = [
+                "TeX Gyre Heros"
+                "Liberation Sans"
+              ];
+              "NimbusMonL" = [
+                "TeX Gyre Cursor"
+                "Liberation Mono"
+              ];
+
+              # Base-14 symbol fonts not mapped by 30-metric-aliases when enableGhostscriptFonts = false
+              "Symbol" = [
+                "Noto Sans Symbols"
+                "Noto Sans"
+              ];
+              "ZapfDingbats" = [
+                "Noto Sans Symbols 2"
+                "Noto Sans Symbols"
+              ];
+            };
           };
         };
       };
 
-    homeManager = _: {
+    homeManager = {
       fonts.fontconfig.enable = true;
     };
   };

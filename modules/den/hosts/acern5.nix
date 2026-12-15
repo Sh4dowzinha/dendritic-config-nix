@@ -27,6 +27,7 @@
       core.preservation-user.enable = true;
 
       desktop.iwd-frontend.tool = "impala";
+      desktop.style.fonts.subpixel.rgba = "rgb";
 
       applications.media.obs-studio.cudaSupport = true;
 
