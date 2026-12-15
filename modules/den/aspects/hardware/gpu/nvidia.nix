@@ -137,6 +137,11 @@ in
           }
         ];
 
+        nix.settings = {
+          substituters = [ "https://cache.nixos-cuda.org" ];
+          trusted-public-keys = [ "cache.nixos-cuda.org:74DUi4Ye579gUqzH4ziL9IyiJBlDpMRn9MBN8oNan9M=" ];
+        };
+
         boot.extraModprobeConfig = "options nvidia ${lib.concatStringsSep " " modprobeOpts}";
 
         # Priority 75 overrides normal-priority (100) mkBefore "modesetting" from
