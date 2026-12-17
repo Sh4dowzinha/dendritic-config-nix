@@ -8,7 +8,7 @@
     homeManager =
       {
         config,
-        host,
+        user,
         pkgs,
         ...
       }:
@@ -54,9 +54,9 @@
           maxCacheTtl = 86400;
 
           pinentry.package =
-            if (host.hasAspect den.aspects.desktop.gnome) || (host.hasAspect den.aspects.desktop.hyprland) then
+            if user.hasAspect den.aspects.desktop.hyprland then
               pkgs.pinentry-gnome3
-            else if (host.hasAspect den.aspects.desktop.kde) then
+            else if user.hasAspect den.aspects.desktop.kde then
               pkgs.pinentry-qt
             else
               pkgs.pinentry-tty;

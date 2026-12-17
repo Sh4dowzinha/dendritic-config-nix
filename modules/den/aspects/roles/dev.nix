@@ -18,7 +18,6 @@
       applications.dev.shell.eza
       applications.dev.shell.starship
 
-      applications.shell.yazi
       applications.shell.archive
       applications.shell.data
       applications.shell.disk
