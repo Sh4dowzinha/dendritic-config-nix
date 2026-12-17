@@ -12,13 +12,12 @@
   ];
 
   perSystem =
-    { config, pkgs, ... }:
+    { config, ... }:
     {
       formatter = config.treefmt.build.wrapper;
-      treefmt = {
-        # inherit (config.flake-root) projectRootFile;
-        projectRootFile = ".git/config";
 
+      treefmt = {
+        inherit (config.flake-root) projectRootFile;
         enableDefaultExcludes = true;
 
         settings = {
@@ -26,6 +25,7 @@
           global.excludes = [
             "generated/**"
             "secrets/**"
+            "hosts/*/facter.json"
             "*.editorconfig"
             "*.envrc"
             "*.gitconfig"
@@ -45,7 +45,6 @@
             "*.asc"
             "*.org"
             "*.zsh"
-            "*.fish"
             "*.kdl"
             "*.txt"
             "*.tmpl"
@@ -56,49 +55,29 @@
             "*.patch"
             "*.bin"
             "*.pem"
-            # Underscore-prefixed files/dirs are ignored by the module auto-import system
+            # Underscore-prefixed files/dirs are ignored by import-tree
             "**/_*/**"
             "**/_*"
           ]
           # Exclude generated files from the files.files flake-parts module
           ++ config.files.paths;
 
-          mdformat.options = [ "--number" ];
-          shellcheck.options = [
-            "--shell=bash"
-            "--check-sourced"
-          ];
-          yamlfmt.options = [
-            "-formatter"
-            "retain_line_breaks=true"
-          ];
           formatter = {
             ruff-check.priority = 1;
             ruff-format.priority = 2;
-            # mdformat.options = [
-            #   "--wrap"
-            #   "keep"
-            # ];
-            prettier = {
-              options = [
-                "--tab-width"
-                "2"
-              ];
-              # includes = [ "*.{css,html,js,json,jsx,scss,ts,yml,yaml}" ];
-            };
+            shellcheck.options = [
+              "--shell=bash"
+              "--check-sourced"
+            ];
           };
         };
 
         programs = {
           actionlint.enable = true;
           fish_indent.enable = true;
-          isort.enable = true;
-
-          nixfmt = {
-            enable = true;
-            package = pkgs.nixfmt;
-            includes = [ "**/*.nix" ];
-          };
+          nixfmt.enable = true;
+          shellcheck.enable = true;
+          taplo.enable = true;
 
           nixf-diagnose = {
             enable = true;
@@ -112,6 +91,11 @@
 
           prettier = {
             enable = true;
+            # Leave YAML to yamlfmt so the two formatters do not fight over .sops.yaml
+            excludes = [
+              "*.yaml"
+              "*.yml"
+            ];
             settings = {
               arrowParens = "always";
               bracketSameLine = false;
@@ -119,7 +103,6 @@
               editorconfig = true;
               embeddedLanguageFormatting = "auto";
               endOfLine = "lf";
-              # experimentalTernaries = false;
               htmlWhitespaceSensitivity = "css";
               insertPragma = false;
               jsxSingleQuote = true;
@@ -130,15 +113,13 @@
               semi = true;
               singleAttributePerLine = true;
               singleQuote = false;
+              tabWidth = 2;
               trailingComma = "all";
               useTabs = false;
               vueIndentScriptAndStyle = false;
-
-              tabWidth = 2;
             };
           };
 
-          # Lua formatting
           stylua = {
             enable = true;
             settings = {
@@ -148,24 +129,15 @@
             };
           };
 
-          # Python formatting
           ruff = {
             check = true;
             format = true;
           };
 
-          taplo.enable = true;
-
           yamlfmt = {
             enable = true;
+            settings.formatter.retain_line_breaks = true;
           };
-
-          toml-sort.enable = true;
-
-          # mdformat.enable = true;
-
-          shellcheck.enable = true;
-
         };
       };
     };
