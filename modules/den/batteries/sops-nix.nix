@@ -17,7 +17,7 @@ let
     }:
     let
       hasPreservation =
-        host.hasAspect den.aspects.core.preservation && (host.settings.core.preservation.enable or false);
+        host.hasAspect den.aspects.core.preservation && (host.settings.core.preservation.enable or true);
       persistPrefix = lib.optionalString (hasPreservation && host.class == "nixos") "/persist";
       hostSopsFile = rootPath + "/secrets/hosts/${host.name}/${host.name}.yaml";
       hostSopsFileExists = builtins.pathExists hostSopsFile;
@@ -67,7 +67,7 @@ let
       ...
     }:
     let
-      userSopsFile = rootPath + "/secrets/users/${user.userName}.yaml";
+      userSopsFile = rootPath + "/secrets/users/${user.userName}/${user.userName}.yaml";
       userSopsFileExists = builtins.pathExists userSopsFile;
       secretList = extractSecrets sops-secrets;
     in
