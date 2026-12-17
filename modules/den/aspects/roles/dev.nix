@@ -23,7 +23,6 @@
       applications.shell.disk
       applications.shell.process
       applications.shell.search
-      applications.shell.zoxide
 
       applications.dev.git
       applications.dev.git.delta
