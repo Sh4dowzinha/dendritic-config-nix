@@ -53,8 +53,6 @@
             help = "Nix Output Monitor (a drop-in alternative for `nix` which shows a build graph)";
           }
         ];
-
-        devshell.startup.pre-commit.text = config.pre-commit.installationScript;
       };
     };
 }

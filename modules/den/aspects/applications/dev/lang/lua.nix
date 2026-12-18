@@ -4,7 +4,6 @@
       { pkgs, ... }:
       {
         home.packages = [
-          pkgs.luaformatter
           pkgs.luajit
           pkgs.lua-language-server
           pkgs.stylua
@@ -21,7 +20,7 @@
       { pkgs, ... }:
       [
         pkgs.vscode-marketplace.johnnymorganz.stylua
-        pkgs.vscode-marketplace.yinfei.luahelper
+        pkgs.vscode-marketplace.sumneko.lua
       ];
   };
 }

@@ -20,7 +20,7 @@
           max-jobs = "auto";
           use-xdg-base-directories = true;
           max-substitution-jobs = 16;
-          auto-optimise-store = true;
+          auto-optimise-store = false;
           warn-dirty = false;
           keep-outputs = true;
           keep-derivations = true;
@@ -57,9 +57,13 @@
 
         gc = {
           automatic = lib.mkDefault true;
-          dates = lib.mkDefault "05:00";
-          randomizedDelaySec = lib.mkDefault "45min";
+          dates = lib.mkDefault "weekly";
           options = lib.mkDefault "--delete-older-than 8d";
+        };
+
+        optimise = {
+          automatic = lib.mkDefault true;
+          dates = lib.mkDefault "03:45";
         };
       };
     };

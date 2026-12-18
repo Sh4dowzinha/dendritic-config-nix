@@ -1,15 +1,12 @@
 { den, ... }: {
   den.aspects.desktop.kde = {
     includes = with den.aspects; [
+      desktop.wayland
       applications.fileManager.dolphin
       applications.productivity.okular
     ];
 
     nixos = { pkgs, ... }: {
-      environment.sessionVariables = {
-        NIXOS_OZONE_WL = "1";
-      };
-
       security.pam.services = {
         plasmalogin.enableGnomeKeyring = true;
       };
