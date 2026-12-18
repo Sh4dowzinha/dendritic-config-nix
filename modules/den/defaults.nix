@@ -24,23 +24,10 @@
       );
   };
 
-  # Grant wheel (+ networkmanager) only to the host's declared system-owner.
-  den.policies.primary-user-for-owner = {
-    __isPolicy = true;
-    name = "primary-user-for-owner";
-    emits = [ "edge" ];
-    fn =
-      { host, user, ... }:
-      lib.optional (user.name == (host.system-owner or null)) (
-        den.lib.policy.include den.batteries.primary-user
-      );
-  };
-
   # Default user includes — per-user data emission + entity-named aspect auto-include
   den.schema.user.includes = [
     den.aspects.core.users.resolved-user-emitter
     den.policies.user-aspect-auto-include
-    den.policies.primary-user-for-owner
   ];
 
   # Wire den batteries that every host/user should have

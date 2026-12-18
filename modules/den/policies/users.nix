@@ -58,10 +58,9 @@ in
     den.policies.host-users =
       { host, ... }:
       let
-        ownerList = lib.optional (host.system-owner != null) host.system-owner;
-        rawUsers = host.users or { };
-        extraUsers = if builtins.isList rawUsers then rawUsers else builtins.attrNames rawUsers;
-        targetUsers = lib.unique (ownerList ++ extraUsers);
+        targetUsers = lib.unique (
+          lib.optional (host.system-owner != null) host.system-owner ++ (host.extraUsers or [ ])
+        );
       in
       lib.concatMap (
         uName:

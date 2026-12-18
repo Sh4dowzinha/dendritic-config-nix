@@ -46,6 +46,12 @@ in
             description = "Primary user for this host";
           };
 
+          extraUsers = mkOption {
+            type = types.listOf types.str;
+            default = [ ];
+            description = "Additional user names from den.users.registry to resolve alongside system-owner";
+          };
+
           facts = mkOption {
             type = types.nullOr types.path;
             default = null;

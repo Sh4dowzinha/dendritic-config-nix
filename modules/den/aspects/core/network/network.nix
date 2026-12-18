@@ -81,7 +81,6 @@ in
         cfg = host.settings.core.network;
       in
       {
-        networking.hostName = host.name;
         networking.useDHCP = false;
 
         assertions = lib.mapAttrsToList (name: net: {

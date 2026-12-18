@@ -7,6 +7,7 @@
     nixos =
       {
         config,
+        host,
         resolved-users ? [ ],
         ...
       }:
@@ -36,6 +37,7 @@
 
             users.users.${userName} = {
               group = userName;
+              extraGroups = (u.groups or [ ]) ++ lib.optional (userName == (host.system-owner or null)) "wheel";
               openssh.authorizedKeys.keys = u.sshKeys or [ ];
               linger = u.linger or false;
               description = lib.mkDefault (u.displayName or "");
