@@ -10,7 +10,6 @@
       url = "github:tinted-theming/schemes";
       flake = false;
     };
-    dag.url = "github:denful/dag";
     den.url = "github:denful/den";
     devshell = {
       url = "github:numtide/devshell";
@@ -45,6 +44,7 @@
       inputs = {
         flake-parts.follows = "flake-parts";
         git-hooks.follows = "git-hooks-nix";
+        nixpkgs.follows = "nixpkgs-unstable";
       };
     };
     nix-index-database = {
