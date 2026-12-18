@@ -7,9 +7,7 @@
   };
 
   den.aspects.applications.dev.editor.codium.core = {
-    nixpkgs-overlays = { ... }: [
-      inputs.nix-vscode-extensions.overlays.default
-    ];
+    nixpkgs-overlays.nix-vscode-extensions = inputs.nix-vscode-extensions.overlays.default;
 
     homeManager =
       {
@@ -24,9 +22,6 @@
 
     codium-settings = [
       {
-        "catppuccin-icons.hidesExplorerArrows" = false;
-        "catppuccin-icons.specificFolders" = true;
-        "catppuccin-icons.monochrome" = false;
         "direnv.restart.automatic" = true;
         "editor.fontLigatures" = true;
         "editor.fontWeight" = "400";
@@ -61,7 +56,6 @@
       [
         pkgs.vscode-marketplace.aaron-bond.better-comments
         pkgs.vscode-marketplace.alefragnani.project-manager
-        pkgs.vscode-marketplace.catppuccin.catppuccin-vsc-icons
         pkgs.vscode-marketplace.codezombiech.gitignore
         pkgs.vscode-marketplace.dotjoshjohnson.xml
         pkgs.vscode-marketplace.editorconfig.editorconfig

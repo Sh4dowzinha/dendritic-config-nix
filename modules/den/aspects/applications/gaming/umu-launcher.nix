@@ -13,10 +13,7 @@
   };
 
   den.aspects.applications.gaming.umu-launcher = {
-    nixpkgs-overlays = { ... }: [
-      inputs.umu.overlays.default
-    ];
-
+    nixpkgs-overlays.umu = inputs.umu.overlays.default;
     homeManager =
       { pkgs, ... }:
       {
