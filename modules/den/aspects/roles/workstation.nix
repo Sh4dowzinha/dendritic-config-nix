@@ -25,6 +25,9 @@
       applications.productivity.libreoffice
       applications.security.keepassxc
       applications.terminals.kitty
+
+      # Services
+      services.network.rclone
     ];
   };
 }

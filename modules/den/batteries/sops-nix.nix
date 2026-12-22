@@ -89,7 +89,7 @@ let
         {
           assertions = [
             {
-              assertion = (secretList != [ ]) -> userSopsFileExists;
+              assertion = (config.sops.secrets != { }) -> userSopsFileExists;
               message = "sops-nix: user '${user.userName}' declares secrets, but ${toString userSopsFile} does not exist (or is not git-tracked).";
             }
           ];
