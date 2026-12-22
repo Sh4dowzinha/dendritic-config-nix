@@ -161,7 +161,9 @@
       };
 
     dani = {
-      includes = [
+      includes = with den.aspects; [
+        applications.engineering.ltspice
+        applications.network.localsend
       ];
     };
   };
