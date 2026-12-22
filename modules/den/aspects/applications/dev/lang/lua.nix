@@ -20,7 +20,7 @@
       { pkgs, ... }:
       [
         pkgs.vscode-marketplace.johnnymorganz.stylua
-        pkgs.vscode-marketplace.sumneko.lua
+        pkgs.vscode-extensions.sumneko.lua
       ];
   };
 }
