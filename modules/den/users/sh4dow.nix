@@ -23,46 +23,35 @@
         browser = "brave-origin";
       };
 
-      services.network.rclone.remotes = {
-        gdrive = {
+      services.network.rclone = {
+        remotes.gdrive = {
           type = "drive";
           config.scope = "drive";
           secrets = {
             token = "rclone/gdrive/token";
-            # Optional personal OAuth app credentials:
             client_id = "rclone/gdrive/client_id";
             client_secret = "rclone/gdrive/client_secret";
           };
-          mount = {
-            mountPoint = "Cloud/GoogleDrive";
-          };
+          mount.mountPoint = "Cloud/GoogleDrive";
         };
 
-        # Future examples — no changes to rclone.nix needed:
-        # nextcloud = {
-        #   type = "webdav";
-        #   config = {
-        #     url = "https://cloud.example.com/remote.php/dav/files/sh4dow/";
-        #     vendor = "nextcloud";
-        #     user = "sh4dow";
-        #   };
-        #   secrets.pass = "rclone/nextcloud/pass"; # obscured via `rclone obscure`
-        #   mount.label = "Nextcloud";
-        # };
-        #
-        # gdrive-vault = {
-        #   type = "crypt";
-        #   config.remote = "gdrive:Vault";
-        #   secrets = {
-        #     password = "rclone/gdrive-vault/password";
-        #     password2 = "rclone/gdrive-vault/salt";
-        #   };
-        #   mount = {
-        #     label = "Vault";
-        #     icon = "folder-locked";
-        #     mountPoint = "Cloud/Vault";
-        #   };
-        # };
+        syncs.tecnico = {
+          hosts = [
+            "novacustom"
+            "acern5"
+          ];
+          mode = "bisync";
+          localPath = "Documents/Tecnico";
+          remote = "gdrive:Tecnico";
+          interval = "15min";
+          excludePresets = [
+            "git"
+            "vivado"
+            "latex"
+            "c"
+            "python"
+          ];
+        };
       };
     };
 
