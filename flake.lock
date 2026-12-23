@@ -154,11 +154,11 @@
     },
     "den": {
       "locked": {
-        "lastModified": 1797898594,
-        "narHash": "sha256-lZu1VIgl+hVElsQyh0NmyjDZ64QNMN+8SbDuvza2Etw=",
+        "lastModified": 1797982774,
+        "narHash": "sha256-XwR2qSSt+9v155fxKElUttQxJ8pe/5z2uCOFjXs3GkM=",
         "owner": "denful",
         "repo": "den",
-        "rev": "dcf1c4fcc3d1c3421e4b88438754a9446a8b40fc",
+        "rev": "32f3a2fa815292019e8f8bb4afe7f0484f77509d",
         "type": "github"
       },
       "original": {
@@ -559,11 +559,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797919709,
-        "narHash": "sha256-52t71WPtd06KEDFNUqxo4REDcwweQv8wxGciaGcXFDE=",
+        "lastModified": 1798003874,
+        "narHash": "sha256-QKHmbIj6qVg3MSohrt5zDvAmTmyF1krGIA7tIPquA3U=",
         "owner": "fufexan",
         "repo": "nix-gaming",
-        "rev": "ef065e2083d0904c299861b184323da9431e479f",
+        "rev": "af82e508bed7eede9f382dbda21e88d66ee61629",
         "type": "github"
       },
       "original": {
@@ -599,11 +599,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797920007,
-        "narHash": "sha256-6kSWzBMio+YeVFQ3GeOQI8H3exZwCDNlXsbXofvH86Y=",
+        "lastModified": 1798004312,
+        "narHash": "sha256-14XMHI0AMIwbjUWfMGXQaMc+CyQaM0bYI0OCvogiOhQ=",
         "owner": "nix-community",
         "repo": "nix-vscode-extensions",
-        "rev": "1ef3badaf897c0379b9e1850b981aeb619e5e105",
+        "rev": "070e60a20d878be786dcc091dc2bfe6b8aaa3deb",
         "type": "github"
       },
       "original": {
