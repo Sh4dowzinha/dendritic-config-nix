@@ -164,6 +164,8 @@
       includes = with den.aspects; [
         applications.engineering.ltspice
         applications.network.localsend
+        applications.media.vlc
+        applications.media.jellyfin
       ];
     };
   };
