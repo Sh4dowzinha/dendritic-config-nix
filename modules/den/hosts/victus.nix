@@ -112,6 +112,7 @@
       applications.engineering.boards
 
       services.llama-cpp
+      services.network.tailscale
     ];
 
     nixos =
