@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Nitrokey-backed OpenPGP key used to protect host private keys.
-NITROKEY_GPG_FINGERPRINT="${NITROKEY_GPG_FINGERPRINT:-57B947A6375A93BFE0489ACFC71894C085934296}"
+# OpenPGP key used to protect host private keys.
+GPG_FINGERPRINT="${GPG_FINGERPRINT:-57B947A6375A93BFE0489ACFC71894C085934296}"
 
 TEMP_DIR=""
 
@@ -27,14 +27,13 @@ usage() {
     cat <<EOF
 Usage: $(basename "$0") <hostname>
 
-Generate an Ed25519 SSH host key for a new host and encrypt it
-with the Nitrokey-backed GPG key.
+Generate an Ed25519 SSH host key for a new host and encrypt it with GPG.
 
 Files are stored in:
   secrets/hosts/<hostname>/
 
 Environment:
-  NITROKEY_GPG_FINGERPRINT  Override the default GPG recipient fingerprint
+  GPG_FINGERPRINT  Override the default GPG recipient fingerprint
 
 Example:
   $(basename "$0") novacustom
@@ -64,13 +63,13 @@ check_dependencies() {
 }
 
 check_gpg_key() {
-    log "Checking Nitrokey GPG key..."
+    log "Checking GPG key..."
 
-    if ! gpg --list-keys "$NITROKEY_GPG_FINGERPRINT" >/dev/null 2>&1; then
-        error "Could not find GPG key: $NITROKEY_GPG_FINGERPRINT"
+    if ! gpg --list-keys "$GPG_FINGERPRINT" >/dev/null 2>&1; then
+        error "Could not find GPG key: $GPG_FINGERPRINT"
     fi
 
-    log "✓ Found GPG key: $NITROKEY_GPG_FINGERPRINT"
+    log "✓ Found GPG key: $GPG_FINGERPRINT"
 }
 
 print_age_recipient() {
@@ -117,7 +116,7 @@ generate_host_key() {
     if ! gpg \
         --batch \
         --yes \
-        --recipient "$NITROKEY_GPG_FINGERPRINT" \
+        --recipient "$GPG_FINGERPRINT" \
         --output "$temp_encrypted" \
         --encrypt \
         "$temp_key"; then
