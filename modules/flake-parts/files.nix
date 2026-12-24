@@ -18,7 +18,7 @@
       apps.write-files = {
         type = "app";
         program = "${config.files.writer.drv}/bin/write-files";
-        meta.description = "Generate files";
+        meta.description = "Write generated repository files";
       };
     };
 }
