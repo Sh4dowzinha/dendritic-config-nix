@@ -5,7 +5,6 @@
   buildFHSEnv,
   makeDesktopItem,
   writeShellScript,
-  runtimeShell,
   coreutils,
 }:
 
@@ -100,6 +99,8 @@ let
     dontConfigure = true;
     dontBuild = true;
     dontFixup = true;
+    preferLocalBuild = true;
+    allowSubstitutes = false;
 
     sourceRoot = "FPGAs_AdaptiveSoCs_Unified_SDI_${version}_${release}";
 
@@ -120,7 +121,7 @@ let
     installPhase = ''
       runHook preInstall
 
-      cp ${./install_config.txt} install-config.txt
+      install -m644 ${./install_config.txt} install-config.txt
 
       installRoot="$PWD/vivado-install"
 
@@ -174,6 +175,13 @@ let
       ];
     };
   };
+
+  mkToolWrapper =
+    name: tool:
+    writeShellScript "vivado-wrap-${name}" ''
+      exec env VIVADO_TOOL=${lib.escapeShellArg tool} \
+        "$(dirname -- "$0")/vivado" "$@"
+    '';
 
   desktopItem = makeDesktopItem {
     name = "vivado";
@@ -306,7 +314,11 @@ let
           exec "$vivadoRoot/bin/hw_server" "$@"
           ;;
         shell)
-          exec "''${SHELL:-bash}" "$@"
+          if [ -n "''${SHELL:-}" ] && [ -x "$SHELL" ]; then
+            exec "$SHELL" "$@"
+          else
+            exec bash "$@"
+          fi
           ;;
         *)
           exec "$vivadoRoot/bin/''${VIVADO_TOOL}" "$@"
@@ -315,27 +327,17 @@ let
     '';
 
     extraInstallCommands = ''
-            install -Dm644 \
-              "${vivadoUnwrapped}/${version}/Vivado/doc/images/Vivado_logo_full_dark.svg" \
-              "$out/share/icons/hicolor/scalable/apps/vivado.svg"
+      install -Dm644 \
+        "${vivadoUnwrapped}/${version}/Vivado/doc/images/Vivado_logo_full_dark.svg" \
+        "$out/share/icons/hicolor/scalable/apps/vivado.svg"
 
-            install -Dm644 \
-              ${desktopItem}/share/applications/vivado.desktop \
-              "$out/share/applications/vivado.desktop"
+      install -Dm644 \
+        ${desktopItem}/share/applications/vivado.desktop \
+        "$out/share/applications/vivado.desktop"
 
-            for tool in docnav hw_server; do
-              cat > "$out/bin/$tool" <<EOF
-      #!${runtimeShell}
-      exec env VIVADO_TOOL="$tool" "$out/bin/vivado" "\$@"
-      EOF
-              chmod +x "$out/bin/$tool"
-            done
-
-            cat > "$out/bin/vivado-fhs" <<EOF
-      #!${runtimeShell}
-      exec env VIVADO_TOOL="shell" "$out/bin/vivado" "\$@"
-      EOF
-            chmod +x "$out/bin/vivado-fhs"
+      install -Dm755 ${mkToolWrapper "docnav" "docnav"} "$out/bin/docnav"
+      install -Dm755 ${mkToolWrapper "hw_server" "hw_server"} "$out/bin/hw_server"
+      install -Dm755 ${mkToolWrapper "vivado-fhs" "shell"} "$out/bin/vivado-fhs"
     '';
 
     passthru = {

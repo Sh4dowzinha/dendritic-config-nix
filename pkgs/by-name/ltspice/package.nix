@@ -1,25 +1,19 @@
 {
   lib,
-  stdenv,
+  stdenvNoCC,
   fetchurl,
   replaceVars,
   makeDesktopItem,
   copyDesktopItems,
   wineWow64Packages,
 }:
-
-let
-  launcher = replaceVars ./ltspice.sh {
-    wine = "${wineWow64Packages.full}/bin/wine";
-  };
-in
-stdenv.mkDerivation (finalAttrs: {
+stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "ltspice";
-  version = "26.0.2";
+  version = "26.2.1";
 
   src = fetchurl {
     url = "https://LTspice.analog.com/download/${finalAttrs.version}/LTspice64.msi";
-    hash = "sha256-SF2r0tfYKT3nM6OZcZ9lOO/aSlS0ixgaFOBycRhphNM=";
+    hash = "sha256-M7aDhNpLgTPDGGcJc3Sh2rPnuGBAVEoNLy5cpzheLiA=";
   };
 
   nativeBuildInputs = [
@@ -30,20 +24,27 @@ stdenv.mkDerivation (finalAttrs: {
   dontConfigure = true;
   dontBuild = true;
 
-  installPhase = ''
-    runHook preInstall
+  installPhase =
+    let
+      launcher = replaceVars ./ltspice.sh {
+        wine = "${wineWow64Packages.full}/bin/wine";
+        wineserver = "${wineWow64Packages.full}/bin/wineserver";
+        winepath = "${wineWow64Packages.full}/bin/winepath";
+        msi = "${finalAttrs.src}";
+        inherit (finalAttrs) version;
+      };
+    in
+    ''
+      runHook preInstall
 
-    install -Dm644 "$src" \
-      "$out/share/ltspice/LTspice64.msi"
+      install -Dm755 ${launcher} \
+        "$out/bin/ltspice"
 
-    install -Dm755 ${launcher} \
-      "$out/bin/ltspice"
+      install -Dm644 ${./ltspice.png} \
+        "$out/share/icons/hicolor/256x256/apps/ltspice.png"
 
-    install -Dm644 ${./ltspice.png} \
-      "$out/share/icons/hicolor/256x256/apps/ltspice.png"
-
-    runHook postInstall
-  '';
+      runHook postInstall
+    '';
 
   desktopItems = [
     (makeDesktopItem {
@@ -51,8 +52,8 @@ stdenv.mkDerivation (finalAttrs: {
       desktopName = "LTspice";
       exec = "ltspice %F";
       icon = "ltspice";
+      startupWMClass = "ltspice.exe";
       terminal = false;
-
       categories = [
         "Science"
         "Engineering"
@@ -66,6 +67,9 @@ stdenv.mkDerivation (finalAttrs: {
     homepage = "https://www.analog.com/ltspice";
     license = lib.licenses.unfree;
     platforms = lib.platforms.linux;
+    sourceProvenance = with lib.sourceTypes; [
+      binaryNativeCode
+    ];
     mainProgram = "ltspice";
   };
 })

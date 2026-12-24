@@ -122,11 +122,13 @@ in
   perSystem =
     { pkgs, ... }:
     {
-      devshells.default.packages = [
-        pkgs.sops
-        pkgs.age
-        pkgs.ssh-to-age
-        pkgs.gnupg
+      devshells.default.packages = with pkgs; [
+        sops
+        age
+        ssh-to-age
+        gnupg
+        local.generate-host-keys
+        local.generate-user-keys
       ];
     };
 }
