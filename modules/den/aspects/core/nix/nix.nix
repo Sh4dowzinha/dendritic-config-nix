@@ -22,7 +22,7 @@
           max-substitution-jobs = 16;
           auto-optimise-store = false;
           warn-dirty = false;
-          keep-outputs = true;
+          keep-outputs = false;
           keep-derivations = true;
 
           substituters = [
