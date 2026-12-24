@@ -120,15 +120,15 @@ in
 
   # SOPS tooling and key generators in the default devshell.
   perSystem =
-    { pkgs, ... }:
+    { pkgs, self', ... }:
     {
-      devshells.default.packages = with pkgs; [
-        sops
-        age
-        ssh-to-age
-        gnupg
-        local.generate-host-keys
-        local.generate-user-keys
+      devshells.default.packages = [
+        pkgs.sops
+        pkgs.age
+        pkgs.ssh-to-age
+        pkgs.gnupg
+        self'.packages.generate-host-keys
+        self'.packages.generate-user-keys
       ];
     };
 }
