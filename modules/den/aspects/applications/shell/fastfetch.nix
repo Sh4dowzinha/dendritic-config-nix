@@ -40,11 +40,5 @@
         };
       };
     };
-
-    cacheHome = {
-      directories = [
-        ".cache/fastfetch"
-      ];
-    };
   };
 }
