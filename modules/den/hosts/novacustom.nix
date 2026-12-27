@@ -127,10 +127,11 @@
     homeManager =
       {
         lib,
+        host,
         user,
         ...
       }:
-      lib.optionalAttrs (user.hasAspect den.aspects.desktop.plasma-manager) {
+      lib.optionalAttrs (host.hasAspect den.aspects.desktop.kde) {
         programs.plasma.input.touchpads = [
           {
             accelerationProfile = "default";

@@ -2,6 +2,7 @@
   den.aspects.desktop.kde = {
     includes = with den.aspects; [
       desktop.wayland
+      desktop.plasma-manager
       applications.fileManager.dolphin
       applications.productivity.okular
     ];

@@ -17,6 +17,7 @@
 
       # Desktop
       desktop.default-applications
+      desktop.kconfig
       desktop.wine
       desktop.xdg
 

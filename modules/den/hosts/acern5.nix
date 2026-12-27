@@ -73,7 +73,6 @@
       hardware.gamepad
 
       desktop.kde
-      desktop.plasma-manager
     ];
 
     nixos = _: {
@@ -85,7 +84,7 @@
     homeManager =
       {
         lib,
-        user,
+        host,
         pkgs,
         ...
       }:
@@ -102,7 +101,7 @@
           )
         ];
       }
-      // lib.optionalAttrs (user.hasAspect den.aspects.desktop.plasma-manager) {
+      // lib.optionalAttrs (host.hasAspect den.aspects.desktop.kde) {
         programs.plasma.input.mice = [
           {
             enable = true;
@@ -118,6 +117,7 @@
       includes = with den.aspects; [
         applications.gaming.osu-lazer
         applications.gaming.prismlauncher
+        applications.network.localsend
       ];
     };
   };

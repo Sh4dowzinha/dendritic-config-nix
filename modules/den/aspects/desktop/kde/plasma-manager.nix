@@ -1,4 +1,3 @@
-# modules/den/aspects/desktop/kde/plasma-manager.nix
 { inputs, ... }:
 {
   flake-file.inputs = {
