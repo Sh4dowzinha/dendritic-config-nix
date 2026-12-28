@@ -14,13 +14,27 @@
           $out/lib/udev/rules.d/60-openocd.rules \
           --replace-fail 'GROUP="plugdev"' 'GROUP="dialout"'
         '';
+
+        platformio-udev = pkgs.stdenvNoCC.mkDerivation {
+          pname = "platformio-udev-rules";
+          inherit (pkgs.platformio-core) version src;
+          dontPatch = true;
+          dontConfigure = true;
+          dontBuild = true;
+          dontFixup = true;
+          installPhase = ''
+            rules_file="$(find . -name '99-platformio-udev.rules' -print -quit)"
+            test -n "$rules_file"
+            install -Dm644 "$rules_file" "$out/lib/udev/rules.d/99-platformio-udev.rules"
+          '';
+        };
       in
       {
         users.users = lib.genAttrs (map (u: u.userName or u.name) resolved-users) (_: {
           extraGroups = [ "dialout" ];
         });
-        services.udev.packages = with pkgs; [
-          platformio-core.udev
+        services.udev.packages = [
+          platformio-udev
           openocd-udev
         ];
       };

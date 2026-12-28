@@ -32,6 +32,41 @@ in
             inherit (final) config;
           };
         };
+
+        # temporary overlay until upstream fixes the issue
+        flit-core-3-compat =
+          _final: prev:
+          let
+            stablePkgs = inputs.nixpkgs.legacyPackages.${prev.stdenv.hostPlatform.system};
+            flitCore3 = stablePkgs.python314Packages.flit-core;
+            flitCore3IsV3 = prev.lib.versionOlder flitCore3.version "4";
+          in
+          {
+            pythonPackagesExtensions = prev.pythonPackagesExtensions ++ [
+              (
+                _pyFinal: pyPrev:
+                let
+                  shouldPin =
+                    flitCore3IsV3
+                    && (pyPrev.python.pythonVersion or "") == "3.14"
+                    && prev.lib.versionAtLeast (pyPrev.flit-core.version or "0") "4";
+                in
+                {
+                  marshmallow =
+                    if shouldPin && prev.lib.versionOlder (pyPrev.marshmallow.version or "999") "4" then
+                      pyPrev.marshmallow.override { flit-core = flitCore3; }
+                    else
+                      pyPrev.marshmallow;
+
+                  nkdfu =
+                    if shouldPin && (pyPrev.nkdfu.version or "") == "0.2" then
+                      pyPrev.nkdfu.override { flit-core = flitCore3; }
+                    else
+                      pyPrev.nkdfu;
+                }
+              )
+            ];
+          };
       };
 
     nixos =
