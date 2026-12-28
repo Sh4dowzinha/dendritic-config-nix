@@ -26,7 +26,7 @@ in
         hardware.nitrokey.enable = true;
         services.pcscd.enable = cfg.pcscd;
         environment.systemPackages = with pkgs; [
-          nitrokey-app2
+          local.nitrokey-app2
           pynitrokey
         ];
       };
