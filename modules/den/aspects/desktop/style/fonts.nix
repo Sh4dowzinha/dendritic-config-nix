@@ -139,7 +139,6 @@ in
       {
         fonts = {
           enableDefaultPackages = false;
-          fontDir.enable = true;
 
           packages = lib.unique (
             [
