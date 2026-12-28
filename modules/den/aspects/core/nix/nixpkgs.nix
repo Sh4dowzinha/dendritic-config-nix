@@ -67,6 +67,22 @@ in
               )
             ];
           };
+
+        # another temporary overlay until prusa upstream issue is solved
+        prusa-slicer-compat =
+          _final: prev:
+          let
+            stablePrusa = inputs.nixpkgs.legacyPackages.${prev.stdenv.hostPlatform.system}.prusa-slicer;
+          in
+          {
+            prusa-slicer =
+              if
+                prev.lib.versionAtLeast prev.lib.trivial.release "27.05" && prev.prusa-slicer.version == "2.9.8"
+              then
+                stablePrusa
+              else
+                prev.prusa-slicer;
+          };
       };
 
     nixos =
