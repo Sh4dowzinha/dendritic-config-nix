@@ -1,4 +1,3 @@
-# modules/den/aspects/hardware/razer.nix
 {
   den.aspects.hardware.razer = {
     nixos =

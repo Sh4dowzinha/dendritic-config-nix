@@ -28,6 +28,7 @@ in
       { config, ... }:
       {
         options = {
+          # Unique identity token for fast Den policy comparison
           id_hash = mkOption {
             type = types.str;
             default = "user:${config.name}";
@@ -41,30 +42,47 @@ in
           };
 
           identity = mkOption {
-            type = types.submodule {
-              options = {
-                displayName = mkOption {
-                  type = types.str;
-                  default = "";
-                  description = "Display name for the user";
+            type = types.submodule (
+              { config, ... }:
+              {
+                options = {
+                  displayName = mkOption {
+                    type = types.str;
+                    default = "";
+                    description = "Display name for the user";
+                  };
+                  emails = mkOption {
+                    type = types.attrsOf types.str;
+                    default = { };
+                    example = {
+                      personal = "andrematosf727@gmail.com";
+                      work = "andre.fernandes@example.com";
+                    };
+                    description = "Named email addresses for the user (shared across Git, Thunderbird, etc.)";
+                  };
+                  email = mkOption {
+                    type = types.nullOr types.str;
+                    default = config.emails.personal or null;
+                    description = "Primary email address (defaults to identity.emails.personal when set)";
+                  };
+                  gpgKey = mkOption {
+                    type = types.nullOr types.str;
+                    default = null;
+                    description = "GPG key fingerprint or ID for the user (used by Git signing)";
+                  };
+                  gpgPublicKey = mkOption {
+                    type = types.nullOr types.path;
+                    default = null;
+                    description = "Path to the user's armored GPG public key file (imported with ultimate trust)";
+                  };
+                  sshKeys = mkOption {
+                    type = types.listOf sshKeyType;
+                    default = [ ];
+                    description = "SSH public keys for the user, each with an optional tag";
+                  };
                 };
-                email = mkOption {
-                  type = types.nullOr types.str;
-                  default = null;
-                  description = "Email address for the user";
-                };
-                gpgKey = mkOption {
-                  type = types.nullOr types.str;
-                  default = null;
-                  description = "GPG key ID for the user";
-                };
-                sshKeys = mkOption {
-                  type = types.listOf sshKeyType;
-                  default = [ ];
-                  description = "SSH public keys for the user, each with an optional tag";
-                };
-              };
-            };
+              }
+            );
             default = { };
             description = "User identity information";
           };

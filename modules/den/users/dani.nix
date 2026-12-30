@@ -31,13 +31,6 @@
     identity = {
       displayName = "Daniel Alves";
       email = "daniel.carvalho.alves.06@gmail.com";
-
-      # sshKeys = [
-      #   {
-      #     tag = "placeholder";
-      #     key = "placeholder";
-      #   }
-      # ];
     };
   };
 }

@@ -1,22 +1,32 @@
 { den, ... }:
 {
-  den.aspects.applications.dev.security.gpg = {
-    nixos = _: {
+  den.aspects.applications.security.gpg = {
+    nixos = {
       hardware.gpgSmartcards.enable = true;
     };
 
     homeManager =
       {
         config,
-        user,
+        host,
+        lib,
         pkgs,
+        user,
         ...
       }:
+      let
+        gpgPublicKey = user.identity.gpgPublicKey or null;
+      in
       {
         programs.gpg = {
           enable = true;
-          mutableKeys = config.programs.gpg.publicKeys == [ ];
-          mutableTrust = config.programs.gpg.publicKeys == [ ];
+          publicKeys = lib.optional (gpgPublicKey != null) {
+            source = gpgPublicKey;
+            trust = 5;
+          };
+          # Lock pubring.kbx / trustdb.gpg only when declarative publicKeys are present
+          mutableKeys = lib.mkDefault (config.programs.gpg.publicKeys == [ ]);
+          mutableTrust = lib.mkDefault (config.programs.gpg.publicKeys == [ ]);
 
           settings = {
             personal-cipher-preferences = "AES256 AES192 AES";
@@ -54,9 +64,9 @@
           maxCacheTtl = 86400;
 
           pinentry.package =
-            if user.hasAspect den.aspects.desktop.hyprland then
+            if host.hasAspect den.aspects.desktop.hyprland then
               pkgs.pinentry-gnome3
-            else if user.hasAspect den.aspects.desktop.kde then
+            else if host.hasAspect den.aspects.desktop.kde then
               pkgs.pinentry-qt
             else
               pkgs.pinentry-tty;

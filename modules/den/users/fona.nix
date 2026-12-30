@@ -1,9 +1,4 @@
 {
-  den.aspects.fona = {
-    homeManager = _: {
-    };
-  };
-
   den.users.registry.fona = {
     account.uid = 1003;
 
@@ -20,13 +15,6 @@
     identity = {
       displayName = "Hugo Fona";
       email = "hjfona@gmail.com";
-
-      # sshKeys = [
-      #   {
-      #     tag = "placeholder";
-      #     key = "placeholder";
-      #   }
-      # ];
     };
   };
 }

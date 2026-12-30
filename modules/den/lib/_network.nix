@@ -1,4 +1,3 @@
-# modules/den/lib/_network.nix
 { den, lib }:
 let
   inherit (lib) mkOption types;

@@ -1,58 +1,87 @@
 { lib, ... }:
+let
+  inherit (lib) mkOption types;
+
+  extraIdentityType = types.submodule {
+    options = {
+      email = mkOption {
+        type = types.nonEmptyStr;
+        example = "work";
+        description = "Key in user.identity.emails (e.g. 'work') or a literal email address.";
+      };
+
+      fullName = mkOption {
+        type = types.nullOr types.str;
+        default = null;
+        description = "Display name for this identity (defaults to user.identity.displayName).";
+      };
+
+      githubUser = mkOption {
+        type = types.nullOr types.str;
+        default = null;
+        description = "GitHub username for this identity.";
+      };
+
+      signingKey = mkOption {
+        type = types.nullOr types.str;
+        default = null;
+        description = "Signing key override for this identity.";
+      };
+
+      signByDefault = mkOption {
+        type = types.nullOr types.bool;
+        default = null;
+        description = "Override commit/tag signing for this identity (null inherits global setting).";
+      };
+
+      signingFormat = mkOption {
+        type = types.nullOr (
+          types.enum [
+            "openpgp"
+            "ssh"
+          ]
+        );
+        default = null;
+        description = "Override gpg.format for this identity (null inherits global format).";
+      };
+
+      conditions = mkOption {
+        type = types.listOf types.str;
+        default = [ ];
+        example = [
+          "gitdir:~/Projects/work/"
+          "hasconfig:remote.*.url:git@github-work:**"
+        ];
+        description = "Git includeIf condition patterns.";
+      };
+    };
+  };
+in
 {
   den.aspects.applications.dev.git = {
     settings = {
       signing = {
-        method = lib.mkOption {
-          type = lib.types.enum [
+        method = mkOption {
+          type = types.enum [
             "none"
             "ssh"
             "openpgp"
           ];
           default = "none";
-          description = "Git commit signing method";
+          description = "Git commit signing method.";
         };
       };
 
-      extraIdentities = lib.mkOption {
-        type = lib.types.listOf (
-          lib.types.submodule {
-            options = {
-              email = lib.mkOption {
-                type = lib.types.str;
-                description = "Email address for this identity";
-              };
-              fullName = lib.mkOption {
-                type = lib.types.str;
-                description = "Full display name for this identity";
-              };
-              githubUser = lib.mkOption {
-                type = lib.types.nullOr lib.types.str;
-                default = null;
-                description = "GitHub username for this identity";
-              };
-              signingKey = lib.mkOption {
-                type = lib.types.nullOr lib.types.str;
-                default = null;
-                description = "Signing key for this identity";
-              };
-              conditions = lib.mkOption {
-                type = lib.types.listOf lib.types.str;
-                default = [ ];
-                description = "Git includeIf condition patterns (e.g. 'gitdir:~/work/')";
-              };
-            };
-          }
-        );
+      extraIdentities = mkOption {
+        type = types.listOf extraIdentityType;
         default = [ ];
-        description = "Additional conditional Git identities";
+        description = "Additional conditional Git identities.";
       };
     };
 
     homeManager =
       {
         lib,
-        pkgs,
         user,
         ...
       }:
@@ -60,37 +89,57 @@
         gitCfg = user.settings.applications.dev.git or { };
         githubUser = user.settings.applications.dev.git.github.username or "";
         signingMethod = gitCfg.signing.method or "none";
+        extraIdentities = gitCfg.extraIdentities or [ ];
 
-        userEmail = user.identity.email or "${user.name}@users.noreply.github.com";
-        userFullName = user.identity.displayName or user.name;
+        userEmails = user.identity.emails or { };
+        resolveEmail = value: if value != null && userEmails ? ${value} then userEmails.${value} else value;
+
+        userEmail =
+          if (user.identity.email or null) != null && user.identity.email != "" then
+            user.identity.email
+          else
+            "${user.name}@users.noreply.github.com";
+
+        userFullName =
+          if (user.identity.displayName or "") != "" then user.identity.displayName else user.name;
 
         globalSigningKeyObj = lib.findFirst (k: k.tag == "global-signing" || k.tag == "signing") null (
           user.identity.sshKeys or [ ]
         );
         signingKey = if globalSigningKeyObj != null then globalSigningKeyObj.key else null;
 
-        makeGitConfig =
+        invalidEmailRefs = lib.filter (
+          id: !(userEmails ? ${id.email}) && !(lib.hasInfix "@" id.email)
+        ) extraIdentities;
+
+        makeGitContents =
           {
             userName,
             userEmail,
             githubUser ? null,
             signingKey ? null,
-            signingMethod ? "none",
+            signByDefault ? null,
+            signingFormat ? null,
           }:
-          pkgs.writeText "git-conditional-config" (
-            ''
-              [user]
-                name = "${userName}"
-                email = "${userEmail}"
-            ''
-            + lib.optionalString (signingKey != null && signingKey != "") ''
-              signingkey = "${signingKey}"
-            ''
-            + lib.optionalString (githubUser != null && githubUser != "") ''
-              [github]
-                user = "${githubUser}"
-            ''
-          );
+          {
+            user = {
+              name = userName;
+              email = userEmail;
+            }
+            // lib.optionalAttrs (signingKey != null && signingKey != "") {
+              signingkey = signingKey;
+            };
+          }
+          // lib.optionalAttrs (githubUser != null && githubUser != "") {
+            github.user = githubUser;
+          }
+          // lib.optionalAttrs (signByDefault != null) {
+            commit.gpgsign = signByDefault;
+            tag.gpgsign = signByDefault;
+          }
+          // lib.optionalAttrs (signingFormat != null) {
+            gpg.format = signingFormat;
+          };
 
         defaultIdentity = {
           email = userEmail;
@@ -103,18 +152,28 @@
               user.identity.gpgKey or null
             else
               null;
+          signByDefault = null;
+          signingFormat = null;
           conditions = lib.optional (
             githubUser != ""
           ) "hasconfig:remote.*.url:git@github.com:${githubUser}/**";
         };
 
-        allIdentities = [ defaultIdentity ] ++ (gitCfg.extraIdentities or [ ]);
+        allIdentities = [ defaultIdentity ] ++ extraIdentities;
       in
       {
         assertions = [
           {
             assertion = (signingMethod == "ssh") -> (signingKey != null);
             message = "Git signing method is set to 'ssh', but no SSH key with tag 'global-signing' or 'signing' was found in user.identity.sshKeys.";
+          }
+          {
+            assertion = invalidEmailRefs == [ ];
+            message =
+              "applications.dev.git.extraIdentities: unknown identity.emails key(s) "
+              + "${lib.concatMapStringsSep ", " (id: "'${id.email}'") invalidEmailRefs} "
+              + "(available: ${lib.concatStringsSep ", " (builtins.attrNames userEmails)}). "
+              + "Use a key from identity.emails or a literal email address containing '@'.";
           }
         ];
 
@@ -174,21 +233,27 @@
             (map (
               {
                 email,
-                fullName,
+                fullName ? null,
                 githubUser ? null,
                 signingKey ? null,
+                signByDefault ? null,
+                signingFormat ? null,
                 conditions ? [ ],
               }:
               let
-                configFile = makeGitConfig {
-                  inherit githubUser signingKey signingMethod;
-                  userName = fullName;
-                  userEmail = email;
+                contents = makeGitContents {
+                  inherit
+                    githubUser
+                    signingKey
+                    signByDefault
+                    signingFormat
+                    ;
+                  userName = if fullName != null && fullName != "" then fullName else userFullName;
+                  userEmail = resolveEmail email;
                 };
               in
               map (condition: {
-                path = configFile;
-                inherit condition;
+                inherit condition contents;
               }) conditions
             ))
             lib.flatten

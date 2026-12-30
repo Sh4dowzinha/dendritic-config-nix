@@ -1,4 +1,3 @@
-# modules/den/lib/_default-applications.nix
 { den, lib }:
 let
   catalog = {

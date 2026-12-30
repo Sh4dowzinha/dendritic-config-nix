@@ -1,4 +1,3 @@
-# modules/den/aspects/desktop/iwd-frontend.nix
 {
   den,
   lib,

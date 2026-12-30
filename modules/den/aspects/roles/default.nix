@@ -13,6 +13,7 @@
       core.documentation
       core.system.firmware
       core.security
+      core.security.openssh
       core.system.facter
       core.users.home-manager-shared
       core.users.deterministic-uids
@@ -27,8 +28,8 @@
 
       applications.shell.fish
       applications.shell.fastfetch
-
-      core.security.openssh
+      applications.security.ssh
+      applications.security.gpg
     ];
   };
 }

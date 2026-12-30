@@ -8,9 +8,6 @@
 
       applications.dev.editor.nvf
 
-      applications.dev.security.gpg
-      applications.dev.security.ssh
-
       applications.dev.shell.bat
       applications.dev.shell.bottom
       applications.dev.shell.btop
