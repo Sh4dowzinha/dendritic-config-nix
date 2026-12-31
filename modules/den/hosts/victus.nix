@@ -112,6 +112,7 @@
       applications.engineering.boards
 
       services.llama-cpp
+      services.network.tailscale
     ];
 
     nixos =
@@ -164,6 +165,8 @@
       includes = with den.aspects; [
         applications.engineering.ltspice
         applications.network.localsend
+        applications.media.vlc
+        applications.media.jellyfin
       ];
     };
   };
