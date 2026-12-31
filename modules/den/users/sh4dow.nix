@@ -5,10 +5,10 @@
     identity = {
       displayName = "André Fernandes";
       emails = {
-        personal = "andrematosf727@gmail.com";
-        personal2 = "andrematosf123@gmail.com";
+        personal = "andrematosf123@gmail.com";
+        personal2 = "andrematosf727@gmail.com";
       };
-      gpgKey = "57B947A6375A93BFE0489ACFC71894C085934296"; # Update after Nitrokey GPG rotation
+      gpgKey = "68EAE1A68460DDD5D90CD619BA8057BC1C50B565";
       gpgPublicKey = ./pubkeys/sh4dow.asc;
       sshKeys = [ ];
     };
@@ -22,7 +22,10 @@
       applications.security.ssh.identities = {
         "github-personal" = {
           hostName = "github.com";
-          hosts = [ "novacustom" ];
+          hosts = [
+            "novacustom"
+            "acern5"
+          ];
           user = "git";
           identityFile = "~/.ssh/github_personal_ed25519";
         };
