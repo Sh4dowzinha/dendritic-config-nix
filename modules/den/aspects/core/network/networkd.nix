@@ -34,6 +34,7 @@ in
 
             networking.useNetworkd = true;
             systemd.network.enable = true;
+            systemd.network.wait-online.enable = lib.mkDefault false;
             systemd.network.wait-online.anyInterface = lib.mkDefault true;
 
             systemd.network.config.networkConfig = lib.mkIf cfg.vpnCompat {
